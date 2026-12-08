@@ -11,14 +11,20 @@ struct PhraseRecord: Identifiable {
     let candidates: [Suggestion]
     let context: String
     let request: CoachRequest
-    var coach: CoachSuggestion?
+    /// The conversation with the coach about this take. Empty until the take is sent.
+    var thread: [ChatMessage] = []
     var status = ""
     var sending = false
+
+    var latestVersion: CoachSuggestion? { thread.last { $0.suggestion != nil }?.suggestion }
 
     var summary: String {
         events.isEmpty ? "\(clip.notes.count) notes" : events.map(\.symbol).joined(separator: " → ")
     }
 }
+
+/// Sends a take and its conversation to the coach; replaced by a fake in tests.
+typealias CoachService = (CoachRequest, [ChatMessage]) async throws -> CoachReply
 
 @MainActor
 final class Session: ObservableObject {
@@ -33,13 +39,18 @@ final class Session: ObservableObject {
     @Published private(set) var chartError: String?
     @Published private(set) var recordingSince: Date?
     @Published private(set) var pedalDown = false
+    /// Asks the take view to scroll to a chat message (screenshot aid).
+    @Published var scrollTarget: String?
     let tunes: [Tune]
     let player = ClipPlayer()
     private let settings: ProviderSettings?
+    private let service: CoachService?
     lazy var input = InputController(onNote: { [weak self] pitch, down, velocity in
         self?.receive(pitch, down: down, velocity: velocity)
     }, onPedal: { [weak self] down in
         self?.pedal(down)
+    }, onSpace: { [weak self] in
+        self?.toggleRecording()
     })
 
     private var physical = Set<Int>()
@@ -55,8 +66,9 @@ final class Session: ObservableObject {
     private var sends: [UUID: Task<Void, Never>] = [:]
     private var count = 0
 
-    init(settings: ProviderSettings?) {
+    init(settings: ProviderSettings?, service: CoachService? = nil) {
         self.settings = settings
+        self.service = service
         do {
             guard let url = Bundle.main.url(forResource: "Tunes", withExtension: "json") else {
                 throw CocoaError(.fileNoSuchFile)
@@ -69,7 +81,7 @@ final class Session: ObservableObject {
     }
 
     var isRecording: Bool { recordingSince != nil }
-    var canSend: Bool { settings?.hasKey == true }
+    var canSend: Bool { service != nil || settings?.hasKey == true }
     var bars: [[String]] { tune?.changes(in: key ?? tune?.tonic ?? 0) ?? [] }
     var changes: [String] { bars.flatMap { $0 } }
     var expected: String? { changes.indices.contains(position) ? changes[position] : nil }
@@ -208,34 +220,71 @@ final class Session: ObservableObject {
 
     // MARK: Coach
 
-    func send(_ id: UUID) {
-        guard let index = records.firstIndex(where: { $0.id == id }), !records[index].sending else { return }
-        guard let settings, settings.hasKey else {
+    /// Starts a take's conversation: sends the take with the student's first message (or a default ask).
+    func send(_ id: UUID, text: String? = nil) {
+        say(id, text ?? CoachChat.defaultAsk)
+    }
+
+    /// Adds a typed message to the take's conversation and asks the coach. The first message carries the take.
+    func say(_ id: UUID, _ text: String) {
+        let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !message.isEmpty, let record = records.first(where: { $0.id == id }), !record.sending else { return }
+        guard canSend else {
             update(id) { $0.status = "Add an OpenRouter key in Settings first." }
             return
         }
-        let request = records[index].request
-        update(id) { $0.sending = true; $0.status = "Asking the coach…" }
+        update(id) { $0.thread.append(ChatMessage(role: .user, text: message)) }
+        ask(id)
+    }
+
+    /// Repeats the last request after a failure, without adding a new student message.
+    func retry(_ id: UUID) {
+        guard let record = records.first(where: { $0.id == id }), !record.sending, record.thread.last?.role == .user else { return }
+        ask(id)
+    }
+
+    private func ask(_ id: UUID) {
+        guard let record = records.first(where: { $0.id == id }) else { return }
+        let request = record.request
+        let thread = record.thread
+        update(id) { $0.sending = true; $0.status = "" }
         sends[id] = Task {
             defer { sends[id] = nil }
             do {
-                let suggestion = try await settings.suggest(request)
-                update(id) { $0.coach = suggestion; $0.status = ""; $0.sending = false }
-                if selected == id { player.play(.init(take: id, part: .coach), clip: suggestion.clip) }
+                let reply: CoachReply
+                if let service {
+                    reply = try await service(request, thread)
+                } else if let settings {
+                    reply = try await settings.chat(request, thread: thread)
+                } else {
+                    throw OpenRouterError.missingKey
+                }
+                let message = CoachChat.message(for: reply.suggestion, after: thread)
+                update(id) { $0.thread.append(message); $0.status = ""; $0.sending = false }
+                if selected == id, let version = message.suggestion {
+                    player.play(.init(take: id, part: .version(message.id)), clip: version.clip)
+                }
             } catch is CancellationError {
-                update(id) { $0.sending = false; $0.status = "" }
+                update(id) { $0.sending = false }
             } catch {
                 update(id) { $0.sending = false; $0.status = error.localizedDescription }
             }
         }
     }
 
-    /// Screenshot hook: attach the bundled example answer to the selected take and park the playhead mid-clip.
-    func showSampleCoaching() {
+    /// Screenshot hook: give the selected take a short example conversation with two playable versions.
+    func showSampleChat() {
         guard let id = selected ?? records.first?.id else { return }
-        let sample = CoachSuggestion.sample
-        update(id) { $0.coach = sample }
-        player.seek(.init(take: id, part: .coach), clip: sample.clip, to: sample.clip.duration * 0.4)
+        let first = CoachChat.message(for: CoachSuggestion.sample, after: [])
+        let second = CoachChat.message(for: CoachSuggestion.sampleBluesy, after: [first])
+        update(id) {
+            $0.thread = [ChatMessage(role: .user, text: CoachChat.defaultAsk), first,
+                         ChatMessage(role: .user, text: "Make it more bluesy, and slower with a simpler left hand."), second]
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.scrollTarget = "clip-\(first.id)" }
+        if let version = second.suggestion {
+            player.seek(.init(take: id, part: .version(second.id)), clip: version.clip, to: version.clip.duration * 0.45)
+        }
     }
 
     private func update(_ id: UUID, _ edit: (inout PhraseRecord) -> Void) {

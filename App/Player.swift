@@ -6,7 +6,11 @@ import HarmonyCore
 /// and the keys under it. Everything here runs on the main actor; the timer hops back onto it.
 @MainActor
 final class ClipPlayer: ObservableObject {
-    enum Part: Hashable { case mine, coach }
+    enum Part: Hashable {
+        case mine
+        /// A coach version, identified by its chat message.
+        case version(UUID)
+    }
     struct Target: Hashable {
         let take: UUID
         let part: Part

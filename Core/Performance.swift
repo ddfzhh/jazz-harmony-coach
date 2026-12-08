@@ -179,11 +179,16 @@ public struct CoachSuggestion: Codable, Equatable, Sendable {
         struct Mark: Decodable { let symbol: String; let start: Double }
         let advice: String?
         let chords: [Mark]?
-        let notes: [Note]
+        let notes: [Note]?
     }
 
     /// Accepts the model's reply (bare JSON, or JSON wrapped in prose or a code fence), then validates every note.
-    public static func parse(_ text: String) throws -> CoachSuggestion {
+    /// With `textOnly`, a reply may have no notes (`"notes": []` or missing), and plain prose without JSON counts as advice.
+    public static func parse(_ text: String, textOnly: Bool = false) throws -> CoachSuggestion {
+        let plain = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if textOnly, !plain.isEmpty, !(plain.contains("\"notes\"") || plain.contains("\"advice\"")) {
+            return CoachSuggestion(advice: plain, chords: [], notes: [])
+        }
         guard let open = text.firstIndex(of: "{"), let close = text.lastIndex(of: "}"), open < close else {
             throw SuggestionError.noJSON
         }
@@ -197,10 +202,17 @@ public struct CoachSuggestion: Codable, Equatable, Sendable {
         } catch {
             throw SuggestionError.malformed("not valid JSON")
         }
-        guard !raw.notes.isEmpty else { throw SuggestionError.noNotes }
-        guard raw.notes.count <= maxNotes else { throw SuggestionError.tooManyNotes(raw.notes.count) }
+        if raw.notes == nil && !textOnly { throw SuggestionError.malformed("missing “notes”") }
+        let rawNotes = raw.notes ?? []
+        if rawNotes.isEmpty {
+            guard textOnly else { throw SuggestionError.noNotes }
+            let advice = (raw.advice ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !advice.isEmpty else { throw SuggestionError.malformed("no advice and no notes") }
+            return CoachSuggestion(advice: advice, chords: [], notes: [])
+        }
+        guard rawNotes.count <= maxNotes else { throw SuggestionError.tooManyNotes(rawNotes.count) }
         var notes: [NoteEvent] = []
-        for (index, note) in raw.notes.enumerated() {
+        for (index, note) in rawNotes.enumerated() {
             guard note.pitch.isFinite, note.start.isFinite, note.duration.isFinite else {
                 throw SuggestionError.invalidNote(index: index, reason: "not a number")
             }
@@ -280,6 +292,25 @@ extension CoachSuggestion {
         }
         return CoachSuggestion(
             advice: "Drop the root from your right hand and let the left hand play it low. Keep F and B moving by a half step: F4 stays, C4 slides to B3, then B3 rests while E4 resolves.",
+            chords: chords.map { ChordMark(symbol: $0.0, start: $0.1) },
+            notes: Clip(notes: notes).notes)
+    }()
+}
+
+extension CoachSuggestion {
+    /// A second worked example for "make it more bluesy, slower": same top notes, dominant colors and a plain bass.
+    public static let sampleBluesy: CoachSuggestion = {
+        let chords: [(String, Double, Double, [Int])] = [
+            ("Dm11", 0, 1.1, [38, 48, 53, 57, 60]),
+            ("G7#9", 1.2, 1.1, [31, 53, 59, 63, 65]),
+            ("C7", 2.4, 1.6, [36, 52, 58, 62, 64])
+        ]
+        var notes: [NoteEvent] = []
+        for (_, start, length, pitches) in chords {
+            for pitch in pitches { notes.append(NoteEvent(pitch: pitch, start: start, duration: length, velocity: pitch < 48 ? 66 : 78)) }
+        }
+        return CoachSuggestion(
+            advice: "Slower and bluesier. The left hand plays one low note, G1 under the G7#9. Eb4 against B3 is the blue crunch; let it fall to Bb3 on C7.",
             chords: chords.map { ChordMark(symbol: $0.0, start: $0.1) },
             notes: Clip(notes: notes).notes)
     }()

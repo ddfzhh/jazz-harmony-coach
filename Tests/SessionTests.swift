@@ -24,7 +24,7 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(take.clip.notes.first?.start, 0)
         XCTAssertEqual(take.clip.duration, 2.27, accuracy: 0.35)
         XCTAssertFalse(take.candidates.isEmpty)
-        XCTAssertNil(take.coach)
+        XCTAssertTrue(take.thread.isEmpty)
         XCTAssertFalse(take.sending)
         XCTAssertTrue(session.held.isEmpty)
         XCTAssertEqual(session.position, 2)
@@ -55,18 +55,95 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(take.clip.notes[1].start, 0.25, accuracy: 0.12)
         XCTAssertEqual(take.clip.pedal.count, 1)
         XCTAssertEqual(take.request.recording, take.clip)
-        XCTAssertNil(take.coach)
+        XCTAssertTrue(take.thread.isEmpty)
     }
 
     @MainActor
     func testPlayerSeekLightsTheKeysUnderThePlayhead() {
         let player = ClipPlayer()
-        let target = ClipPlayer.Target(take: UUID(), part: .coach)
+        let target = ClipPlayer.Target(take: UUID(), part: .version(UUID()))
         let clip = CoachSuggestion.sample.clip
         player.seek(target, clip: clip, to: 1.0)
         XCTAssertEqual(player.lit, [43, 53, 57, 59, 64])
         XCTAssertEqual(player.position(of: target), 1.0)
         XCTAssertEqual(player.position(of: .init(take: UUID(), part: .mine)), 0)
         XCTAssertFalse(player.isPlaying)
+    }
+
+    @MainActor
+    private func sessionWithTake(replies: [String]) async throws -> (Session, UUID, () -> [[ChatMessage]]) {
+        var queue = replies
+        var seen: [[ChatMessage]] = []
+        let session = Session(settings: nil, service: { _, thread in
+            seen.append(thread)
+            let suggestion = try CoachSuggestion.parse(queue.removeFirst(), textOnly: true)
+            return CoachReply(suggestion: suggestion, usedResponseFormat: true, attempts: 1)
+        })
+        session.startRecording()
+        session.receive(60, down: true)
+        try await Task.sleep(for: .milliseconds(120))
+        session.receive(60, down: false)
+        session.stopRecording()
+        return (session, try XCTUnwrap(session.record).id, { seen })
+    }
+
+    @MainActor
+    private func settle(_ session: Session) async throws {
+        let deadline = ContinuousClock.now + .seconds(3)
+        while session.record?.sending != false && ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(session.record?.sending, false)
+    }
+
+    @MainActor
+    func testChatThreadKeepsEveryVersionAndTextOnlyAnswersMakeNoClip() async throws {
+        let version = String(decoding: try JSONEncoder().encode(CoachSuggestion.sample), as: UTF8.self)
+        let bluesy = String(decoding: try JSONEncoder().encode(CoachSuggestion.sampleBluesy), as: UTF8.self)
+        let (session, id, seen) = try await sessionWithTake(replies: [
+            version, bluesy, "The tritone sub swaps G7 for Db7 because both share B and F.",
+            #"{"advice": "Short answer.", "chords": [], "notes": []}"#])
+        session.send(id)
+        try await settle(session)
+        session.say(id, "Make it more bluesy")
+        try await settle(session)
+        session.say(id, "Why a tritone sub?")
+        try await settle(session)
+        session.say(id, "   ")  // blank messages are ignored
+        session.say(id, "And briefly?")
+        try await settle(session)
+
+        let thread = try XCTUnwrap(session.record).thread
+        XCTAssertEqual(thread.map(\.role), [.user, .assistant, .user, .assistant, .user, .assistant, .user, .assistant])
+        XCTAssertEqual(thread.map(\.version), [nil, 1, nil, 2, nil, nil, nil, nil])
+        XCTAssertEqual(thread[1].suggestion, CoachSuggestion.sample)
+        XCTAssertEqual(thread[3].suggestion, CoachSuggestion.sampleBluesy)
+        XCTAssertNil(thread[5].suggestion, "A text-only answer is a message without a clip")
+        XCTAssertEqual(thread[5].text, "The tritone sub swaps G7 for Db7 because both share B and F.")
+        XCTAssertNil(thread[7].suggestion)
+        XCTAssertEqual(session.record?.latestVersion, CoachSuggestion.sampleBluesy)
+        XCTAssertEqual(seen().map(\.count), [1, 3, 5, 7], "Each request carries the whole conversation so far")
+    }
+
+    @MainActor
+    func testFailedReplyKeepsTheStudentsMessageAndRetryRepeatsIt() async throws {
+        var calls = 0
+        let session = Session(settings: nil, service: { _, _ in
+            calls += 1
+            if calls == 1 { throw SuggestionError.noJSON }
+            return CoachReply(suggestion: CoachSuggestion.sample, usedResponseFormat: false, attempts: 2)
+        })
+        session.startRecording()
+        session.receive(60, down: true)
+        session.receive(60, down: false)
+        session.stopRecording()
+        let id = try XCTUnwrap(session.record).id
+        session.say(id, "another version please")
+        try await settle(session)
+        XCTAssertEqual(session.record?.thread.map(\.role), [.user])
+        XCTAssertEqual(session.record?.status, SuggestionError.noJSON.errorDescription)
+        session.retry(id)
+        try await settle(session)
+        XCTAssertEqual(session.record?.thread.map(\.role), [.user, .assistant])
+        XCTAssertEqual(session.record?.status, "")
+        XCTAssertEqual(calls, 2)
     }
 }

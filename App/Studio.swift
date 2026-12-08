@@ -20,7 +20,7 @@ struct JazzHarmonyCoachApp: App {
     var body: some Scene {
         Window("Jazz Harmony Coach", id: "studio") {
             Studio(session: session, settings: settings, input: session.input, player: session.player)
-                .frame(minWidth: 1000, minHeight: 700)
+                .frame(minWidth: 1000, minHeight: 760)
                 .background(WindowReader { session.input.attachKeyboard(to: $0) })
                 .onAppear {
                     if !WindowSnapshot.isDemo { session.input.start() }
@@ -28,7 +28,7 @@ struct JazzHarmonyCoachApp: App {
                 }
                 .onDisappear { session.input.stop() }
         }
-        .defaultSize(width: 1320, height: 880)
+        .defaultSize(width: 1320, height: 960)
         Settings { ProviderSettingsView(settings: settings) }
     }
 }
@@ -69,6 +69,8 @@ private struct Studio: View {
     @ObservedObject var input: InputController
     @ObservedObject var player: ClipPlayer
     @State private var showRules = false
+    @State private var draft = ""
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(spacing: 0) {
@@ -81,11 +83,16 @@ private struct Studio: View {
             HStack(spacing: 0) {
                 takesList.frame(width: 270)
                 Divider()
-                ScrollView { detail.padding(22).frame(maxWidth: .infinity, alignment: .leading) }
+                detail
             }
         }
         .background(Color(red: 0.078, green: 0.089, blue: 0.086))
         .preferredColorScheme(.dark).tint(mint)
+        .task {  // screenshot aid: JHC_SNAPSHOT_SETTINGS=1 opens Settings after a moment
+            guard ProcessInfo.processInfo.environment["JHC_SNAPSHOT_SETTINGS"] == "1" else { return }
+            try? await Task.sleep(for: .seconds(2))
+            openSettings()
+        }
     }
 
     private var header: some View {
@@ -131,7 +138,7 @@ private struct Studio: View {
 
     private var keyColors: [Int: Color] {
         var colors: [Int: Color] = [:]
-        let playback = player.target?.part == .coach ? amber : mint
+        let playback = player.target.map { $0.part == .mine } == true ? mint : amber
         for pitch in player.lit { colors[pitch] = playback }
         for pitch in session.held { colors[pitch] = mint }
         return colors
@@ -189,26 +196,46 @@ private struct Studio: View {
     }
 
     private var detail: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if !settings.hasKey {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Coach not connected").font(.headline)
-                    Text("Recording and playback work offline. Add an OpenRouter key in Settings to send takes to the coach.")
-                        .font(.callout).foregroundStyle(.secondary)
-                    SettingsLink { Text("Open Settings") }.buttonStyle(.link)
-                }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(amber.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
-            }
-            if let problem = player.audioProblem { Text(problem).font(.callout).foregroundStyle(amber) }
-            if let record = session.record {
-                takeDetail(record)
-            } else {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Record a take").font(.system(size: 24, weight: .medium, design: .serif))
-                    Text("1. Press Record (or the Space bar).\n2. Play anything: chords, a melody, a whole chorus. Every note, when you hit it, how hard, and the sustain pedal are captured.\n3. Press Stop, then Send to coach.\n4. Watch the coach’s version play back with its keys lit in orange.")
-                        .foregroundStyle(.secondary).lineSpacing(4)
+        VStack(spacing: 0) {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if !settings.hasKey {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text("Coach not connected").font(.headline)
+                                Text("Recording and playback work offline. Add an OpenRouter key in Settings to chat with the coach.")
+                                    .font(.callout).foregroundStyle(.secondary)
+                                SettingsLink { Text("Open Settings") }.buttonStyle(.link)
+                            }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(amber.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
+                        }
+                        if let problem = player.audioProblem { Text(problem).font(.callout).foregroundStyle(amber) }
+                        if let record = session.record {
+                            takeDetail(record)
+                        } else {
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Record a take").font(.system(size: 24, weight: .medium, design: .serif))
+                                Text("1. Press Record (or the Space bar).\n2. Play anything: chords, a melody, a whole chorus. Every note, when you hit it, how hard, and the sustain pedal are captured.\n3. Press Stop, then Send to coach.\n4. Chat with the coach: ask for another version, a different feel, a simpler left hand. Each version plays back with its keys lit in orange.")
+                                    .foregroundStyle(.secondary).lineSpacing(4)
+                            }
+                        }
+                        Color.clear.frame(height: 1).id("bottom")
+                    }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .onChange(of: session.record?.thread.count) { _, _ in scrollToEnd(proxy) }
+                .onChange(of: session.record?.sending) { _, _ in scrollToEnd(proxy) }
+                .onChange(of: session.selected) { _, _ in scrollToEnd(proxy) }
+                .onChange(of: session.scrollTarget) { _, id in if let id { proxy.scrollTo(id, anchor: .top) } }
+            }
+            if let record = session.record {
+                Divider()
+                composer(record)
             }
         }
+    }
+
+    /// Waits a moment so new rows have their final size before scrolling to the end of the conversation.
+    private func scrollToEnd(_ proxy: ScrollViewProxy) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { withAnimation { proxy.scrollTo("bottom", anchor: .bottom) } }
     }
 
     @ViewBuilder
@@ -217,33 +244,39 @@ private struct Studio: View {
             Text(String(format: "Take %02d", record.number)).font(.system(size: 24, weight: .medium, design: .serif))
             Text(record.context).foregroundStyle(.secondary)
             Spacer()
-            Button { session.send(record.id) } label: {
-                HStack(spacing: 6) {
-                    if record.sending { ProgressView().controlSize(.small) }
-                    Image(systemName: "paperplane.fill")
-                    Text(record.sending ? "Asking coach…" : (record.coach == nil ? "Send to coach" : "Ask again"))
-                }.padding(.horizontal, 4)
+            if record.thread.isEmpty {
+                Button { session.send(record.id) } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "paperplane.fill")
+                        Text("Send to coach")
+                    }.padding(.horizontal, 4)
+                }
+                .buttonStyle(.borderedProminent).tint(amber).foregroundStyle(.black).controlSize(.large)
+                .disabled(!session.canSend)
             }
-            .buttonStyle(.borderedProminent).tint(amber).foregroundStyle(.black).controlSize(.large)
-            .disabled(record.sending || !settings.hasKey)
-        }
-        if !record.status.isEmpty {
-            Text(record.status).font(.callout).foregroundStyle(record.sending ? Color.secondary : amber)
         }
         ClipCard(title: "Your take", color: mint, target: .init(take: record.id, part: .mine), clip: record.clip, player: player)
-        if let coach = record.coach {
-            ClipCard(title: "Coach’s version", color: amber, target: .init(take: record.id, part: .coach), clip: coach.clip, player: player)
-            if !coach.advice.isEmpty {
-                VStack(alignment: .leading, spacing: 6) {
-                    Eyebrow("Coach says")
-                    Text(coach.advice).textSelection(.enabled)
-                }.padding(14).frame(maxWidth: .infinity, alignment: .leading).background(amber.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-            }
-        } else {
-            Text(record.sending ? "The coach is writing a version for you to watch and hear…"
-                 : "Press Send to coach. The coach’s version plays back with a piano sound, and its keys light up in orange.")
+        if record.thread.isEmpty && !record.sending {
+            Text("Press Send to coach, or type a request below (for example “make it bluesy”). The coach answers with a version that plays back with its keys lit in orange. Then keep chatting for more versions.")
                 .font(.callout).foregroundStyle(.secondary).padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(amber.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
+        }
+        ForEach(record.thread) { message in
+            ChatBubble(message: message, take: record.id, player: player).id(message.id)
+        }
+        if record.sending {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("The coach is thinking…").foregroundStyle(.secondary)
+            }.padding(.vertical, 4)
+        }
+        if !record.status.isEmpty {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(record.status).font(.callout).foregroundStyle(amber)
+                if record.thread.last?.role == .user && !record.sending {
+                    Button("Try again") { session.retry(record.id) }
+                }
+            }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(amber.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
         }
         if !record.candidates.isEmpty {
             DisclosureGroup(isExpanded: $showRules) {
@@ -257,6 +290,131 @@ private struct Studio: View {
                 }.padding(.top, 6)
             } label: { Eyebrow("Quick rule ideas (offline)") }
         }
+    }
+
+    private func composer(_ record: PhraseRecord) -> some View {
+        let submit = {
+            let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty, !record.sending, session.canSend else { return }
+            draft = ""
+            session.say(record.id, text)
+        }
+        return HStack(alignment: .bottom, spacing: 10) {
+            ChatInput(text: $draft, placeholder: "Ask the coach: another version, bluesier, slower, simpler left hand…", onSubmit: submit)
+                .frame(height: 54)
+                .padding(6)
+                .background(.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
+            Button(action: submit) {
+                Image(systemName: "arrow.up").font(.headline).frame(width: 26, height: 26)
+            }
+            .buttonStyle(.borderedProminent).tint(amber).foregroundStyle(.black).clipShape(Circle())
+            .disabled(record.sending || !session.canSend || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .help("Send (Return). Shift-Return adds a new line.")
+        }.padding(.horizontal, 22).padding(.vertical, 12)
+    }
+}
+
+private struct ChatBubble: View {
+    let message: ChatMessage
+    let take: UUID
+    @ObservedObject var player: ClipPlayer
+
+    var body: some View {
+        switch message.role {
+        case .user:
+            HStack {
+                Spacer(minLength: 80)
+                Text(message.text).textSelection(.enabled).padding(.horizontal, 12).padding(.vertical, 8)
+                    .background(mint.opacity(0.16), in: RoundedRectangle(cornerRadius: 12))
+            }
+        case .assistant:
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 6) {
+                    Image(systemName: "waveform").foregroundStyle(amber)
+                    Eyebrow(message.version.map { "Coach · version \($0)" } ?? "Coach")
+                }
+                if !message.text.isEmpty { Text(message.text).textSelection(.enabled) }
+                if let version = message.suggestion {
+                    ClipCard(title: "Version \(message.version ?? 1)", color: amber,
+                             target: .init(take: take, part: .version(message.id)), clip: version.clip, player: player)
+                        .id("clip-\(message.id)")
+                }
+            }
+            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+            .background(amber.opacity(0.05), in: RoundedRectangle(cornerRadius: 12))
+        }
+    }
+}
+
+/// Multi-line chat box: Return sends, Shift-Return starts a new line. Typing here never triggers the
+/// Space-bar record shortcut or the computer-keyboard notes, because the text view is the first responder.
+private struct ChatInput: NSViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let onSubmit: () -> Void
+
+    final class Field: NSTextView {
+        var submit: () -> Void = {}
+        override func keyDown(with event: NSEvent) {
+            let isReturn = event.keyCode == 36 || event.keyCode == 76
+            if isReturn, !hasMarkedText() {  // leave Return alone while composing Chinese or Japanese text
+                if event.modifierFlags.contains(.shift) { insertNewlineIgnoringFieldEditor(nil) } else { submit() }
+                return
+            }
+            super.keyDown(with: event)
+        }
+    }
+
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        var parent: ChatInput
+        init(_ parent: ChatInput) { self.parent = parent }
+        func textDidChange(_ notification: Notification) {
+            guard let view = notification.object as? NSTextView else { return }
+            parent.text = view.string
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll = NSScrollView()
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        let view = Field()
+        view.submit = onSubmit
+        view.delegate = context.coordinator
+        view.drawsBackground = false
+        view.isRichText = false
+        view.allowsUndo = true
+        view.font = .systemFont(ofSize: 14)
+        view.textColor = .labelColor
+        view.insertionPointColor = .labelColor
+        view.isAutomaticQuoteSubstitutionEnabled = false
+        view.isAutomaticDashSubstitutionEnabled = false
+        view.textContainerInset = NSSize(width: 2, height: 2)
+        view.isVerticallyResizable = true
+        view.isHorizontallyResizable = false
+        view.autoresizingMask = [.width]
+        view.textContainer?.widthTracksTextView = true
+        scroll.documentView = view
+        let hint = NSTextField(labelWithString: placeholder)
+        hint.textColor = .placeholderTextColor
+        hint.font = .systemFont(ofSize: 14)
+        hint.translatesAutoresizingMaskIntoConstraints = false
+        hint.tag = 77
+        view.addSubview(hint)
+        NSLayoutConstraint.activate([hint.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 7),
+                                     hint.topAnchor.constraint(equalTo: view.topAnchor, constant: 2)])
+        return scroll
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        context.coordinator.parent = self
+        guard let view = scroll.documentView as? Field else { return }
+        view.submit = onSubmit
+        if view.string != text { view.string = text }
+        view.viewWithTag(77)?.isHidden = !text.isEmpty
     }
 }
 
@@ -276,7 +434,6 @@ private struct RecordButton: View {
             }.padding(.horizontal, 6)
         }
         .buttonStyle(.borderedProminent).tint(recordRed).controlSize(.large)
-        .keyboardShortcut(.space, modifiers: [])
         .help(session.isRecording ? "Stop recording (Space)" : "Start recording (Space)")
     }
 }
@@ -289,7 +446,7 @@ private struct TakeRow: View {
             HStack {
                 Text(String(format: "TAKE %02d", record.number)).font(.caption.monospaced()).foregroundStyle(mint)
                 Spacer()
-                if record.coach != nil { Image(systemName: "sparkles").foregroundStyle(amber).help("Coach answered") }
+                if record.latestVersion != nil { Image(systemName: "sparkles").foregroundStyle(amber).help("Coach answered") }
             }
             Text(record.summary).font(.headline).lineLimit(2)
             Text("\(record.clip.notes.count) notes · \(String(format: "%.1f s", record.clip.duration))")
@@ -334,7 +491,7 @@ private struct ClipCard: View {
             }
             PianoRoll(clip: clip, position: position, color: color) { time in
                 player.seek(target, clip: clip, to: time)
-            }.frame(height: 130)
+            }.frame(height: 92)
         }
         .padding(14).background(color.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(color.opacity(player.target == target ? 0.5 : 0.12)))
@@ -445,10 +602,13 @@ private enum WindowSnapshot {
         if isDemo {
             DispatchQueue.main.async {
                 guard let window = NSApp.windows.first(where: { $0.title == "Jazz Harmony Coach" }) else { return }
-                window.setFrame(NSRect(origin: window.frame.origin, size: NSSize(width: 1320, height: 900)), display: true)
+                let screen = NSScreen.screens.max { $0.visibleFrame.height < $1.visibleFrame.height } ?? NSScreen.main
+                let area = screen?.visibleFrame ?? window.frame
+                let size = NSSize(width: min(1320, area.width), height: min(1180, area.height))
+                window.setFrame(NSRect(x: area.minX + 40, y: area.maxY - size.height - 20, width: size.width, height: size.height), display: true)
             }
             session.toggleDemo()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { session.showSampleCoaching() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { session.showSampleChat() }
         }
         guard let path = env["JHC_SNAPSHOT"], !path.isEmpty else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) {

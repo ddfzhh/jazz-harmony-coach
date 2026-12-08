@@ -92,4 +92,37 @@ final class PerformanceTests: XCTestCase {
         XCTAssertTrue(PianoRange.contains(21) && PianoRange.contains(108))
         XCTAssertFalse(PianoRange.contains(20) || PianoRange.contains(109))
     }
+
+    func testTextOnlyRepliesAreAcceptedOnlyWhenAsked() throws {
+        let question = #"{"advice": "Db7 shares B and F with G7.", "chords": [], "notes": []}"#
+        XCTAssertEqual(try CoachSuggestion.parse(question, textOnly: true).advice, "Db7 shares B and F with G7.")
+        XCTAssertTrue(try CoachSuggestion.parse(question, textOnly: true).notes.isEmpty)
+        XCTAssertTrue(try CoachSuggestion.parse(#"{"advice": "Nothing to play."}"#, textOnly: true).notes.isEmpty)
+        XCTAssertEqual(try CoachSuggestion.parse("Plain words, no JSON.", textOnly: true).advice, "Plain words, no JSON.")
+        XCTAssertThrowsError(try CoachSuggestion.parse(question)) { XCTAssertEqual($0 as? SuggestionError, .noNotes) }
+        XCTAssertThrowsError(try CoachSuggestion.parse("Plain words, no JSON.")) { XCTAssertEqual($0 as? SuggestionError, .noJSON) }
+        XCTAssertThrowsError(try CoachSuggestion.parse(#"{"notes": []}"#, textOnly: true))
+        // Notes that are present are still fully validated in chat mode.
+        XCTAssertThrowsError(try CoachSuggestion.parse(#"{"advice":"x","notes":[{"pitch":120,"start":0,"duration":1}]}"#, textOnly: true))
+    }
+
+    func testChatMessagesCarryTheTakeFirstThenEveryEarlierVersionWithItsNotes() throws {
+        let request = CoachRequest(tune: nil, key: nil, changes: [], startingChange: 0, recording: .sampleTwoFiveOne,
+                                   detectedChords: [], ruleIdeas: [])
+        var thread = [ChatMessage(role: .user, text: "Coach this take.")]
+        thread.append(CoachChat.message(for: CoachSuggestion.sample, after: thread))
+        thread.append(ChatMessage(role: .user, text: "Why Db7?"))
+        thread.append(CoachChat.message(for: CoachSuggestion(advice: "Shared tritone.", chords: [], notes: []), after: thread))
+        thread.append(ChatMessage(role: .user, text: "Another version, 更慢一点"))
+        thread.append(CoachChat.message(for: CoachSuggestion.sampleBluesy, after: thread))
+        XCTAssertEqual(thread.compactMap(\.version), [1, 2], "Text-only answers don't use up a version number")
+        let messages = try CoachChat.apiMessages(request: request, thread: Array(thread.dropLast()))
+        XCTAssertEqual(messages.map { $0["role"] }, ["user", "assistant", "user", "assistant", "user"])
+        XCTAssertTrue(messages[0]["content"]!.hasPrefix("Student’s take (JSON):"))
+        XCTAssertTrue(messages[0]["content"]!.contains("\"recording\""))
+        XCTAssertEqual(messages[2]["content"], "Why Db7?")
+        XCTAssertEqual(try CoachSuggestion.parse(messages[1]["content"]!), CoachSuggestion.sample)
+        XCTAssertEqual(try CoachSuggestion.parse(messages[3]["content"]!, textOnly: true).advice, "Shared tritone.")
+        XCTAssertEqual(messages[4]["content"], "Another version, 更慢一点")
+    }
 }

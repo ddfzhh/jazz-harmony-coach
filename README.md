@@ -1,6 +1,6 @@
 # Jazz Harmony Coach
 
-Press **Record**, play, press **Stop**, then **Send to coach**. The coach answers with its own version of the passage, which the app plays with a piano sound while the keys light up on a full 88-key keyboard. Chord names sit above each piano roll as small labels.
+Press **Record**, play, press **Stop**, then **Send to coach**. The coach answers with its own version of the passage, which the app plays with a piano sound while the keys light up on a full 88-key keyboard. Chord names sit above each piano roll as small labels. Then keep chatting about that take: ask for another version, a bluesier feel, a slower or simpler left hand. Each answer with notes becomes a new version clip you can play, scrub and compare.
 
 ## Start playing
 
@@ -25,9 +25,11 @@ You need an OpenRouter API key. If you don't have one, create it at https://open
 
 The environment variable wins over the saved key. Settings shows which one is in use. If neither is set, the app keeps working with rules-only coaching and tells you where to create a key.
 
-In Settings you can also pick the coaching model: **Claude Opus 5.5** (`anthropic/claude-opus-5.5`), **Claude Sonnet 4.6**, **Gemini 3.1 Pro Preview**, or any custom OpenRouter model slug from https://openrouter.ai/models.
+In Settings you can also pick the coaching model: **GLM 5.4** (`z-ai/glm-5.4`), **DeepSeek V4 Pro** (`deepseek/deepseek-v4-pro-0813`), **Kimi K3.1 Pro** (`moonshotai/kimi-k3.1-pro`), **Claude Opus 5.5** (`anthropic/claude-opus-5.5`, the default), **Gemini 4 Neon** (`google/gemini-4-neon`), **GPT-6.2 Astra** (`openai/gpt-6.2-astra`), or any custom OpenRouter model slug from https://openrouter.ai/models. A saved choice that no longer exists moves to Opus 5.5.
 
-Nothing goes to OpenRouter until you press **Send to coach**. The app then sends the take (notes, timing, velocity, pedal, detected chords, chart, key and rule ideas) and asks for a JSON answer: short advice, chord names and a timed note sequence. The app checks every note is playable before showing it, and plays the coach's version straight away.
+Settings also shows the coach's system prompt in an editable box. Edit the teaching and style text freely; your edit is saved and used for every request, and **Reset to default** brings the original back. The required JSON reply format is added after your text by the app, so editing can't break playback.
+
+Nothing goes to OpenRouter until you press **Send to coach**. The app then starts the take's conversation: it sends the take (notes, timing, velocity, pedal, detected chords, chart, key and rule ideas) and asks for a JSON answer: short advice, chord names and a timed note sequence. The app checks every note is playable before showing it, and plays the coach's version straight away.
 
 ## Check the OpenRouter connection
 
@@ -37,9 +39,9 @@ From Terminal in this folder, send one jazz-coaching request (a Dm7 → G7 → C
 make openrouter-check
 ```
 
-It uses `anthropic/claude-opus-5.5` by default. To try another model, run `make openrouter-check MODEL=anthropic/claude-sonnet-4.6`. The check uses the same key order as the app: `OPENROUTER_API_KEY` first, then the key saved in Settings. If no key is found, it tells you to create one at https://openrouter.ai/keys. It also explains the common errors in plain words: an invalid key, no credits, rate limits, an unknown model, and no internet.
+It uses `anthropic/claude-opus-5.5` by default. To try another model, run `make openrouter-check MODEL=openai/gpt-6.2-astra`. The check uses the same key order as the app: `OPENROUTER_API_KEY` first, then the key saved in Settings. If no key is found, it tells you to create one at https://openrouter.ai/keys. It also explains the common errors in plain words: an invalid key, no credits, rate limits, an unknown model, and no internet.
 
-To check the full record-to-suggestion path, `make suggest-check` sends the demo's Dm7 → G7 → Cmaj7 take and prints how many notes the coach's version has (default model `anthropic/claude-sonnet-4.6`, or pass `MODEL=`).
+To check the full record-to-suggestion path, `make suggest-check` sends the demo's Dm7 → G7 → Cmaj7 take and prints how many notes the coach's version has (default model `anthropic/claude-opus-5.5`, or pass `MODEL=`; add `FOLLOWUP='make it bluesier'` to also test a chat follow-up). If a model rejects structured output, the app repeats the request without it and relies on the prompt.
 
 ## Charts and tests
 

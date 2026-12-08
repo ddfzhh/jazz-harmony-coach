@@ -45,6 +45,7 @@ final class InputController: ObservableObject {
 
     private let onNote: (Int, Bool, Int) -> Void
     private let onPedal: (Bool) -> Void
+    private let onSpace: () -> Void
     private var client: MIDIClientRef = 0
     private var port: MIDIPortRef = 0
     private var connected: Set<MIDIEndpointRef> = []
@@ -60,7 +61,9 @@ final class InputController: ObservableObject {
     ]
 
     /// `onNote(pitch, down, velocity)`; `onPedal(down)` reports the sustain pedal (CC64).
-    init(onNote: @escaping (Int, Bool, Int) -> Void, onPedal: @escaping (Bool) -> Void = { _ in }) {
+    init(onNote: @escaping (Int, Bool, Int) -> Void, onPedal: @escaping (Bool) -> Void = { _ in },
+         onSpace: @escaping () -> Void = {}) {
+        self.onSpace = onSpace
         self.onNote = onNote
         self.onPedal = onPedal
     }
@@ -156,17 +159,29 @@ final class InputController: ObservableObject {
         }
     }
 
+    /// Computer keys only act while the studio window is key and nothing is being typed (the chat box,
+    /// a Settings field or a sheet), so the Space bar and the note keys never fire while typing.
+    private func acceptsComputerKey(_ event: NSEvent) -> Bool {
+        guard let window = keyboardWindow, window.isKeyWindow, event.window === window,
+              window.attachedSheet == nil, !(window.firstResponder is NSText),
+              event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty
+        else { return false }
+        return true
+    }
+
     private func handleKey(_ event: NSEvent) -> Bool {
+        if event.keyCode == 49 {  // Space: start or stop recording
+            guard event.type == .keyDown, acceptsComputerKey(event) else { return false }
+            if !event.isARepeat { onSpace() }
+            return true
+        }
         guard let pitch = Self.keyPitches[event.keyCode] else { return false }
         if event.type == .keyUp {
             guard notes[Self.keyboardOwner]?.contains(pitch) == true else { return false }
             set(pitch, down: false, owner: Self.keyboardOwner)
             return true
         }
-        guard let window = keyboardWindow, window.isKeyWindow, event.window === window,
-              window.attachedSheet == nil, !(window.firstResponder is NSText),
-              event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty
-        else { return false }
+        guard acceptsComputerKey(event) else { return false }
         if !event.isARepeat { set(pitch, down: true, velocity: 90, owner: Self.keyboardOwner) }
         return true
     }

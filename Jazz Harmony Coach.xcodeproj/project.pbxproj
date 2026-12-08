@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1ACEF38AC98AEFE0CEB37E85 /* HarmonyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 166EC29BE17F07B7AC08AC8C /* HarmonyTests.swift */; };
+		1EF12FF1B527015488999293 /* CoachChat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A94F98BDE0856A76BF7AA06 /* CoachChat.swift */; };
 		281FD885399FCC25217C48E8 /* libHarmonyCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */; };
 		29E3864E921B1B10C38D3E3C /* Tunes.json in Resources */ = {isa = PBXBuildFile; fileRef = CBD93A7D478A0349E64F6BF4 /* Tunes.json */; };
 		2A45D57CB073A7F789E10FC7 /* libHarmonyCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */; };
@@ -69,6 +70,7 @@
 		625C46ABA9B3BFB470D8FF2E /* Harmony.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Harmony.swift; sourceTree = "<group>"; };
 		65A09D0F6CF093BB1B26FD80 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
 		74FDA6D80994611A340464DF /* Jazz Harmony Coach.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Jazz Harmony Coach.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A94F98BDE0856A76BF7AA06 /* CoachChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachChat.swift; sourceTree = "<group>"; };
 		7D163F2B73E9D097297F3623 /* HarmonyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HarmonyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A95C614C1FF1E5E8FAE2A26B /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
 		B5E8688C92477D841FCE30EB /* openrouter-check */ = {isa = PBXFileReference; includeInIndex = 0; path = "openrouter-check"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -123,6 +125,7 @@
 		45702CE5E562675DDC498228 /* Core */ = {
 			isa = PBXGroup;
 			children = (
+				7A94F98BDE0856A76BF7AA06 /* CoachChat.swift */,
 				625C46ABA9B3BFB470D8FF2E /* Harmony.swift */,
 				F2660ED3D2E322A5E1746980 /* OpenRouterClient.swift */,
 				3FDE99449BE912A28AC7F161 /* Performance.swift */,
@@ -361,6 +364,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1EF12FF1B527015488999293 /* CoachChat.swift in Sources */,
 				548DE3360CD9830A91791488 /* Harmony.swift in Sources */,
 				5E65F7EE1C1D1B6A36D5655C /* OpenRouterClient.swift in Sources */,
 				74B6F783C1B71D20ABC16204 /* Performance.swift in Sources */,
