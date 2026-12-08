@@ -65,7 +65,7 @@ final class ProviderSettings: ObservableObject {
         refreshKey()
     }
 
-    func stream(phraseJSON: String, onDelta: (String) -> Void) async throws {
+    func suggest(_ request: CoachRequest) async throws -> CoachSuggestion {
         guard let key = try OpenRouter.resolveKey() else {
             keySource = nil
             throw OpenRouterError.missingKey
@@ -73,7 +73,7 @@ final class ProviderSettings: ObservableObject {
         keySource = key.source
         let modelID = model == .custom ? customID.trimmingCharacters(in: .whitespacesAndNewlines) : model.rawValue
         guard !modelID.isEmpty else { throw CoachingFailure("Enter a custom model ID in Settings.") }
-        try await OpenRouter.stream(phraseJSON: phraseJSON, model: modelID, key: key.value, onDelta: onDelta)
+        return try await OpenRouter.suggest(request: request, model: modelID, key: key.value)
     }
 }
 
@@ -118,11 +118,11 @@ struct ProviderSettingsView: View {
     private var keyStatusText: String {
         switch settings.keySource {
         case .environment:
-            return "Using the OPENROUTER_API_KEY environment variable. Each finished phrase sends its voicings, tune changes and rule suggestions to OpenRouter for coaching."
+            return "Using the OPENROUTER_API_KEY environment variable. When you press Send to coach, the take’s notes, timing, pedal, chords and tune go to OpenRouter."
         case .keychain:
-            return "Key saved in macOS Keychain. Each finished phrase sends its voicings, tune changes and rule suggestions to OpenRouter for coaching."
+            return "Key saved in macOS Keychain. When you press Send to coach, the take’s notes, timing, pedal, chords and tune go to OpenRouter."
         case nil:
-            return "No API key found. Chord names and rule suggestions work offline. Create a key at openrouter.ai/keys, then paste it here or set the OPENROUTER_API_KEY environment variable."
+            return "No API key found. Recording, playback and chord names work offline. Create a key at openrouter.ai/keys, then paste it here or set the OPENROUTER_API_KEY environment variable."
         }
     }
 

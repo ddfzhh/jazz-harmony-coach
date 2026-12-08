@@ -1,6 +1,6 @@
 # Jazz Harmony Coach
 
-Play a chord and see its name, bass note and voicing on the piano. Pause for 1.5 seconds to collect the chords into a phrase and get ideas for your next pass.
+Press **Record**, play, press **Stop**, then **Send to coach**. The coach answers with its own version of the passage, which the app plays with a piano sound while the keys light up on a full 88-key keyboard. Chord names sit above each piano roll as small labels.
 
 ## Start playing
 
@@ -8,7 +8,7 @@ Play a chord and see its name, bass note and voicing on the piano. Pause for 1.5
 2. Choose **Jazz Harmony Coach** and **My Mac** at the top of Xcode. Click the triangular **Run** button. The project uses local signing.
 3. Plug in your MIDI keyboard. The top of the window shows how many MIDI sources are connected. Play with your keyboard’s own sound or your usual instrument software.
 4. To try it with just your Mac, click **Play demo** for a Dm7 → G7 → Cmaj7 phrase. Or hold **A S D F G H J K** for the white keys from middle C to the next C. **W E T Y U** play the black keys. Keep the practice window active.
-5. Select a phrase in **Phrase history** to inspect its voicings and suggestions. History lasts for the current session.
+5. Press **Record** (or the Space bar), play, and press **Stop**. The take keeps every note with its timing and velocity, plus the sustain pedal. Each take has a piano roll: press play, or drag on it to move the playhead, and watch the keys light up (green for you, orange for the coach). Takes last for the current session.
 
 ## Practice a tune
 
@@ -27,7 +27,7 @@ The environment variable wins over the saved key. Settings shows which one is in
 
 In Settings you can also pick the coaching model: **Claude Opus 5.5** (`anthropic/claude-opus-5.5`), **Claude Sonnet 4.6**, **Gemini 3.1 Pro Preview**, or any custom OpenRouter model slug from https://openrouter.ai/models.
 
-After each phrase the app sends the voicings, chord names, timing, chart, key and rule suggestions to OpenRouter. The model's feedback appears as it arrives.
+Nothing goes to OpenRouter until you press **Send to coach**. The app then sends the take (notes, timing, velocity, pedal, detected chords, chart, key and rule ideas) and asks for a JSON answer: short advice, chord names and a timed note sequence. The app checks every note is playable before showing it, and plays the coach's version straight away.
 
 ## Check the OpenRouter connection
 
@@ -38,6 +38,8 @@ make openrouter-check
 ```
 
 It uses `anthropic/claude-opus-5.5` by default. To try another model, run `make openrouter-check MODEL=anthropic/claude-sonnet-4.6`. The check uses the same key order as the app: `OPENROUTER_API_KEY` first, then the key saved in Settings. If no key is found, it tells you to create one at https://openrouter.ai/keys. It also explains the common errors in plain words: an invalid key, no credits, rate limits, an unknown model, and no internet.
+
+To check the full record-to-suggestion path, `make suggest-check` sends the demo's Dm7 → G7 → Cmaj7 take and prints how many notes the coach's version has (default model `anthropic/claude-sonnet-4.6`, or pass `MODEL=`).
 
 ## Charts and tests
 

@@ -3,7 +3,8 @@ import Combine
 import CoreMIDI
 
 private enum InputChange {
-    case note(group: UInt8, channel: UInt8, pitch: UInt8, down: Bool)
+    case note(group: UInt8, channel: UInt8, pitch: UInt8, velocity: UInt8, down: Bool)
+    case pedal(down: Bool)
     case silence(group: UInt8, channel: UInt8)
 }
 
@@ -17,8 +18,10 @@ private func readInput(_ list: UnsafePointer<MIDIEventList>) -> [InputChange] {
             switch voice.status {
             case .noteOn, .noteOff:
                 output.pointee.append(.note(group: message.group, channel: voice.channel,
-                                            pitch: voice.note.number,
+                                            pitch: voice.note.number, velocity: voice.note.velocity,
                                             down: voice.status == .noteOn && voice.note.velocity > 0))
+            case .controlChange where voice.controlChange.index == 64:
+                output.pointee.append(.pedal(down: voice.controlChange.data >= 64))
             case .controlChange where [120, 123].contains(voice.controlChange.index):
                 output.pointee.append(.silence(group: message.group, channel: voice.channel))
             default:
@@ -40,7 +43,8 @@ final class InputController: ObservableObject {
     @Published private(set) var status = "Waiting for MIDI"
     weak var keyboardWindow: NSWindow?
 
-    private let onNote: (Int, Bool) -> Void
+    private let onNote: (Int, Bool, Int) -> Void
+    private let onPedal: (Bool) -> Void
     private var client: MIDIClientRef = 0
     private var port: MIDIPortRef = 0
     private var connected: Set<MIDIEndpointRef> = []
@@ -55,8 +59,10 @@ final class InputController: ObservableObject {
         5: 67, 16: 68, 4: 69, 32: 70, 38: 71, 40: 72
     ]
 
-    init(onNote: @escaping (Int, Bool) -> Void) {
+    /// `onNote(pitch, down, velocity)`; `onPedal(down)` reports the sustain pedal (CC64).
+    init(onNote: @escaping (Int, Bool, Int) -> Void, onPedal: @escaping (Bool) -> Void = { _ in }) {
         self.onNote = onNote
+        self.onPedal = onPedal
     }
 
     func attachKeyboard(to window: NSWindow?) {
@@ -140,8 +146,10 @@ final class InputController: ObservableObject {
         guard connected.contains(source) else { return }
         for change in changes {
             switch change {
-            case let .note(group, channel, pitch, down):
-                set(Int(pitch), down: down, owner: NoteOwner(source: source, group: group, channel: channel))
+            case let .note(group, channel, pitch, velocity, down):
+                set(Int(pitch), down: down, velocity: Int(velocity), owner: NoteOwner(source: source, group: group, channel: channel))
+            case let .pedal(down):
+                onPedal(down)
             case let .silence(group, channel):
                 release(NoteOwner(source: source, group: group, channel: channel))
             }
@@ -159,18 +167,18 @@ final class InputController: ObservableObject {
               window.attachedSheet == nil, !(window.firstResponder is NSText),
               event.modifierFlags.intersection([.command, .control, .option, .function]).isEmpty
         else { return false }
-        if !event.isARepeat { set(pitch, down: true, owner: Self.keyboardOwner) }
+        if !event.isARepeat { set(pitch, down: true, velocity: 90, owner: Self.keyboardOwner) }
         return true
     }
 
-    private func set(_ pitch: Int, down: Bool, owner: NoteOwner) {
+    private func set(_ pitch: Int, down: Bool, velocity: Int = 0, owner: NoteOwner) {
         if down {
             let alreadyHeld = notes.values.contains { $0.contains(pitch) }
             notes[owner, default: []].insert(pitch)
-            if !alreadyHeld { onNote(pitch, true) }
+            if !alreadyHeld { onNote(pitch, true, velocity) }
         } else if notes[owner]?.remove(pitch) != nil {
             if notes[owner]?.isEmpty == true { notes.removeValue(forKey: owner) }
-            if !notes.values.contains(where: { $0.contains(pitch) }) { onNote(pitch, false) }
+            if !notes.values.contains(where: { $0.contains(pitch) }) { onNote(pitch, false, 0) }
         }
     }
 

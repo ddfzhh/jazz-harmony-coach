@@ -74,12 +74,24 @@ private final class CannedFixture: URLProtocol {
     nonisolated(unsafe) static var contentType = "application/json"
     nonisolated(unsafe) static var networkError: URLError?
     nonisolated(unsafe) static var lastRequest: URLRequest?
+    nonisolated(unsafe) static var lastBody = Data()
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
 
     override func startLoading() {
         Self.lastRequest = request
+        Self.lastBody = Data()
+        if let stream = request.httpBodyStream {
+            stream.open()
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            while stream.hasBytesAvailable {
+                let read = stream.read(&buffer, maxLength: buffer.count)
+                if read <= 0 { break }
+                Self.lastBody.append(contentsOf: buffer[0..<read])
+            }
+            stream.close()
+        }
         if let error = Self.networkError {
             client?.urlProtocol(self, didFailWithError: error)
             return
@@ -192,5 +204,25 @@ final class OpenRouterCheckTests: XCTestCase {
         } catch {
             XCTAssertEqual(error as? OpenRouterError, .invalidKey("Invalid API key"))
         }
+    }
+
+    @MainActor
+    func testSuggestSendsRecordingWithJSONSchemaAndReturnsValidatedNotes() async throws {
+        let answer = #"{"advice":"Hold F4.","chords":[{"symbol":"Dm9","start":0}],"notes":[{"pitch":38,"start":0,"duration":0.8,"velocity":70},{"pitch":53,"start":0,"duration":0.8,"velocity":80}]}"#
+        let body = try JSONSerialization.data(withJSONObject: ["choices": [["message": ["role": "assistant", "content": answer]]]])
+        let session = canned(status: 200, body: String(decoding: body, as: UTF8.self))
+        let chords = Clip.sampleTwoFiveOneChords
+        let request = CoachRequest(tune: "ii–V–I", key: "C", changes: [["Dm7"], ["G7"], ["Cmaj7"]], startingChange: 0,
+                                   recording: .sampleTwoFiveOne, detectedChords: chords, ruleIdeas: [])
+        let suggestion = try await OpenRouter.suggest(request: request, model: "anthropic/claude-sonnet-4.6", key: "test-key", session: session)
+        XCTAssertEqual(suggestion.notes.map(\.pitch), [38, 53])
+        XCTAssertEqual(suggestion.chords.map(\.symbol), ["Dm9"])
+        let sent = try XCTUnwrap(JSONSerialization.jsonObject(with: CannedFixture.lastBody) as? [String: Any])
+        let format = try XCTUnwrap(sent["response_format"] as? [String: Any])
+        XCTAssertEqual(format["type"] as? String, "json_schema")
+        let messages = try XCTUnwrap(sent["messages"] as? [[String: String]])
+        let recording = try XCTUnwrap(messages.last?["content"])
+        XCTAssertTrue(recording.contains("\"velocity\":84"))
+        XCTAssertTrue(recording.contains("\"recording\""))
     }
 }
