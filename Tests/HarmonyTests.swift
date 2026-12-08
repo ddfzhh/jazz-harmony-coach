@@ -17,6 +17,7 @@ final class HarmonyTests: XCTestCase {
 
     func testExtensionsAndAlterations() {
         XCTAssertEqual(Harmony.detect([48, 52, 55, 58, 61])?.symbol, "C7b9")
+        XCTAssertEqual(Harmony.detect([48, 52, 56, 58])?.symbol, "C7#5")
         XCTAssertEqual(Harmony.detect([48, 52, 58, 66])?.symbol, "C7#11")
         XCTAssertEqual(Harmony.detect([48, 52, 58, 62, 69])?.symbol, "C13")
         XCTAssertEqual(Harmony.detect([48, 52, 55, 57, 62])?.symbol, "C6/9")

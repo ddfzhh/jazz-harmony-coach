@@ -1,0 +1,610 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1ACEF38AC98AEFE0CEB37E85 /* HarmonyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 166EC29BE17F07B7AC08AC8C /* HarmonyTests.swift */; };
+		29E3864E921B1B10C38D3E3C /* Tunes.json in Resources */ = {isa = PBXBuildFile; fileRef = CBD93A7D478A0349E64F6BF4 /* Tunes.json */; };
+		2A45D57CB073A7F789E10FC7 /* libHarmonyCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */; };
+		304ADC861D7DA7F43CC1B808 /* SessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D9B06A7BF6B4692C01CB28 /* SessionTests.swift */; };
+		4FF4C626F206302EF5FE7346 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65A09D0F6CF093BB1B26FD80 /* Session.swift */; };
+		548DE3360CD9830A91791488 /* Harmony.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625C46ABA9B3BFB470D8FF2E /* Harmony.swift */; };
+		54A076EFE89FDF687FD5FE98 /* libHarmonyCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */; };
+		5AD5C8426DD7542B72ABEA24 /* Input.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB24E2A40081CE2E31FCEA33 /* Input.swift */; };
+		AF0E796F144C9DE7F280F020 /* ProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D3DF837B9CB68D87B48114 /* ProviderTests.swift */; };
+		BA7FF79E8111973E1E0D6970 /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95C614C1FF1E5E8FAE2A26B /* Studio.swift */; };
+		FB6EA6D2F65605C8E2C91894 /* Provider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408EA4BD0AA0E77E58B89A93 /* Provider.swift */; };
+		FE751CB08D0E1AF561701AD3 /* Suggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 092D1442E4C7DC5B62F91FCA /* Suggestions.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2C23E6C2DE683BDFB61F7320 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 49F8B9F17009CC0F0E61FE94 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 21B8F5E1C2EBF28924617B17;
+			remoteInfo = HarmonyCore;
+		};
+		64A7A03D3C0CCC0EAAF10B43 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 49F8B9F17009CC0F0E61FE94 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CD8266DBA0EAB4D078E0A8BD;
+			remoteInfo = "Jazz Harmony Coach";
+		};
+		BD4196CE078555FC6C909E1B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 49F8B9F17009CC0F0E61FE94 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 21B8F5E1C2EBF28924617B17;
+			remoteInfo = HarmonyCore;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		092D1442E4C7DC5B62F91FCA /* Suggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Suggestions.swift; sourceTree = "<group>"; };
+		166EC29BE17F07B7AC08AC8C /* HarmonyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HarmonyTests.swift; sourceTree = "<group>"; };
+		19D9B06A7BF6B4692C01CB28 /* SessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTests.swift; sourceTree = "<group>"; };
+		2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libHarmonyCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		408EA4BD0AA0E77E58B89A93 /* Provider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Provider.swift; sourceTree = "<group>"; };
+		625C46ABA9B3BFB470D8FF2E /* Harmony.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Harmony.swift; sourceTree = "<group>"; };
+		65A09D0F6CF093BB1B26FD80 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		74FDA6D80994611A340464DF /* Jazz Harmony Coach.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Jazz Harmony Coach.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		7D163F2B73E9D097297F3623 /* HarmonyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HarmonyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A95C614C1FF1E5E8FAE2A26B /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
+		CB24E2A40081CE2E31FCEA33 /* Input.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Input.swift; sourceTree = "<group>"; };
+		CBD93A7D478A0349E64F6BF4 /* Tunes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Tunes.json; sourceTree = "<group>"; };
+		F2D3DF837B9CB68D87B48114 /* ProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5DE82B2814A4BAA83B5A12E7 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				54A076EFE89FDF687FD5FE98 /* libHarmonyCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FBD87944BC4FD2EA32694C87 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2A45D57CB073A7F789E10FC7 /* libHarmonyCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3E889C73C9A89D643D1A1481 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				CB24E2A40081CE2E31FCEA33 /* Input.swift */,
+				408EA4BD0AA0E77E58B89A93 /* Provider.swift */,
+				65A09D0F6CF093BB1B26FD80 /* Session.swift */,
+				A95C614C1FF1E5E8FAE2A26B /* Studio.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		45702CE5E562675DDC498228 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				625C46ABA9B3BFB470D8FF2E /* Harmony.swift */,
+				092D1442E4C7DC5B62F91FCA /* Suggestions.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		6B8B007328BB650262CA589D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7D163F2B73E9D097297F3623 /* HarmonyTests.xctest */,
+				74FDA6D80994611A340464DF /* Jazz Harmony Coach.app */,
+				2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7318405BD12A55BB55E7FBFC = {
+			isa = PBXGroup;
+			children = (
+				3E889C73C9A89D643D1A1481 /* App */,
+				45702CE5E562675DDC498228 /* Core */,
+				A026F961E4DC232D032DF936 /* Resources */,
+				91A39C9EB64ED97DE49AB035 /* Tests */,
+				6B8B007328BB650262CA589D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		91A39C9EB64ED97DE49AB035 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				166EC29BE17F07B7AC08AC8C /* HarmonyTests.swift */,
+				F2D3DF837B9CB68D87B48114 /* ProviderTests.swift */,
+				19D9B06A7BF6B4692C01CB28 /* SessionTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		A026F961E4DC232D032DF936 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				CBD93A7D478A0349E64F6BF4 /* Tunes.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		21B8F5E1C2EBF28924617B17 /* HarmonyCore */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7050EBD8C5AB2FADBED2C28D /* Build configuration list for PBXNativeTarget "HarmonyCore" */;
+			buildPhases = (
+				49B5718D03A1EEDDDF85C076 /* Sources */,
+				F8FB5EDF810934810EB33A8A /* Copy Swift Objective-C Interface Header */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HarmonyCore;
+			packageProductDependencies = (
+			);
+			productName = HarmonyCore;
+			productReference = 2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		5BC34E4AFB23FED0A3B8C80D /* HarmonyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 48E3C5E1118D0A008B6FFECD /* Build configuration list for PBXNativeTarget "HarmonyTests" */;
+			buildPhases = (
+				DEBFDA9C429580211BA2A8D6 /* Sources */,
+				FBD87944BC4FD2EA32694C87 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4455C002514E2504AC94803A /* PBXTargetDependency */,
+				EAF8C8831F1A58B6C84F7F04 /* PBXTargetDependency */,
+			);
+			name = HarmonyTests;
+			packageProductDependencies = (
+			);
+			productName = HarmonyTests;
+			productReference = 7D163F2B73E9D097297F3623 /* HarmonyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		CD8266DBA0EAB4D078E0A8BD /* Jazz Harmony Coach */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EDE7C62E7CF4DAAFE56C3D6D /* Build configuration list for PBXNativeTarget "Jazz Harmony Coach" */;
+			buildPhases = (
+				13F01ECFE770BC55D70C27F9 /* Sources */,
+				6CE36A5DC36ED85E2F824314 /* Resources */,
+				5DE82B2814A4BAA83B5A12E7 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				434ACE7412EC9FEBDD92BEBD /* PBXTargetDependency */,
+			);
+			name = "Jazz Harmony Coach";
+			packageProductDependencies = (
+			);
+			productName = "Jazz Harmony Coach";
+			productReference = 74FDA6D80994611A340464DF /* Jazz Harmony Coach.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		49F8B9F17009CC0F0E61FE94 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					21B8F5E1C2EBF28924617B17 = {
+						ProvisioningStyle = Manual;
+					};
+					5BC34E4AFB23FED0A3B8C80D = {
+						ProvisioningStyle = Manual;
+					};
+					CD8266DBA0EAB4D078E0A8BD = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 95515D0E6B8B115693589C0F /* Build configuration list for PBXProject "Jazz Harmony Coach" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7318405BD12A55BB55E7FBFC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6B8B007328BB650262CA589D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				21B8F5E1C2EBF28924617B17 /* HarmonyCore */,
+				CD8266DBA0EAB4D078E0A8BD /* Jazz Harmony Coach */,
+				5BC34E4AFB23FED0A3B8C80D /* HarmonyTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		6CE36A5DC36ED85E2F824314 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				29E3864E921B1B10C38D3E3C /* Tunes.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		F8FB5EDF810934810EB33A8A /* Copy Swift Objective-C Interface Header */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(DERIVED_SOURCES_DIR)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+			);
+			name = "Copy Swift Objective-C Interface Header";
+			outputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/include/$(PRODUCT_MODULE_NAME)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "ditto \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		13F01ECFE770BC55D70C27F9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5AD5C8426DD7542B72ABEA24 /* Input.swift in Sources */,
+				FB6EA6D2F65605C8E2C91894 /* Provider.swift in Sources */,
+				4FF4C626F206302EF5FE7346 /* Session.swift in Sources */,
+				BA7FF79E8111973E1E0D6970 /* Studio.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		49B5718D03A1EEDDDF85C076 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				548DE3360CD9830A91791488 /* Harmony.swift in Sources */,
+				FE751CB08D0E1AF561701AD3 /* Suggestions.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DEBFDA9C429580211BA2A8D6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1ACEF38AC98AEFE0CEB37E85 /* HarmonyTests.swift in Sources */,
+				AF0E796F144C9DE7F280F020 /* ProviderTests.swift in Sources */,
+				304ADC861D7DA7F43CC1B808 /* SessionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		434ACE7412EC9FEBDD92BEBD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 21B8F5E1C2EBF28924617B17 /* HarmonyCore */;
+			targetProxy = 2C23E6C2DE683BDFB61F7320 /* PBXContainerItemProxy */;
+		};
+		4455C002514E2504AC94803A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 21B8F5E1C2EBF28924617B17 /* HarmonyCore */;
+			targetProxy = BD4196CE078555FC6C909E1B /* PBXContainerItemProxy */;
+		};
+		EAF8C8831F1A58B6C84F7F04 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CD8266DBA0EAB4D078E0A8BD /* Jazz Harmony Coach */;
+			targetProxy = 64A7A03D3C0CCC0EAAF10B43 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		05A2559C32A5582FA6068325 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				DEFINES_MODULE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_MODULE_NAME = HarmonyCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		1D6F9106DA90EF9E42929ABF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.jazzharmonycoach.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jazz Harmony Coach.app/Contents/MacOS/Jazz Harmony Coach";
+			};
+			name = Release;
+		};
+		3F6891D9B20A3F7DD64C30F3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				DEFINES_MODULE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_MODULE_NAME = HarmonyCore;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		4002F0F19164E7AF985691BC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.jazzharmonycoach.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jazz Harmony Coach.app/Contents/MacOS/Jazz Harmony Coach";
+			};
+			name = Debug;
+		};
+		4525B92BCD14923B83060A68 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.jazzharmonycoach.studio;
+				PRODUCT_MODULE_NAME = JazzHarmonyCoach;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		87D21ABF4E8E3C7368A61C5A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BA5171232A336C542F6874B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.jazzharmonycoach.studio;
+				PRODUCT_MODULE_NAME = JazzHarmonyCoach;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		E5B1A09F2308FC427E76E6C6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		48E3C5E1118D0A008B6FFECD /* Build configuration list for PBXNativeTarget "HarmonyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4002F0F19164E7AF985691BC /* Debug */,
+				1D6F9106DA90EF9E42929ABF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7050EBD8C5AB2FADBED2C28D /* Build configuration list for PBXNativeTarget "HarmonyCore" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				05A2559C32A5582FA6068325 /* Debug */,
+				3F6891D9B20A3F7DD64C30F3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		95515D0E6B8B115693589C0F /* Build configuration list for PBXProject "Jazz Harmony Coach" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E5B1A09F2308FC427E76E6C6 /* Debug */,
+				87D21ABF4E8E3C7368A61C5A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EDE7C62E7CF4DAAFE56C3D6D /* Build configuration list for PBXNativeTarget "Jazz Harmony Coach" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA5171232A336C542F6874B7 /* Debug */,
+				4525B92BCD14923B83060A68 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 49F8B9F17009CC0F0E61FE94 /* Project object */;
+}

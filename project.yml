@@ -1,0 +1,52 @@
+name: Jazz Harmony Coach
+options:
+  deploymentTarget:
+    macOS: '14.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    CODE_SIGN_IDENTITY: '-'
+    CODE_SIGN_STYLE: Manual
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  HarmonyCore:
+    type: library.static
+    platform: macOS
+    sources: [Core]
+    settings:
+      base:
+        DEFINES_MODULE: YES
+        PRODUCT_MODULE_NAME: HarmonyCore
+  Jazz Harmony Coach:
+    type: application
+    platform: macOS
+    sources: [App, Resources]
+    dependencies:
+      - target: HarmonyCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.jazzharmonycoach.studio
+        PRODUCT_MODULE_NAME: JazzHarmonyCoach
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music
+        ENABLE_APP_SANDBOX: NO
+        MARKETING_VERSION: '1.0'
+        CURRENT_PROJECT_VERSION: 1
+  HarmonyTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: HarmonyCore
+      - target: Jazz Harmony Coach
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.jazzharmonycoach.tests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Jazz Harmony Coach.app/Contents/MacOS/Jazz Harmony Coach
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  Jazz Harmony Coach:
+    build:
+      targets:
+        Jazz Harmony Coach: all
+    test:
+      targets: [HarmonyTests]
