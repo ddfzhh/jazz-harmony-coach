@@ -61,6 +61,8 @@ public enum OpenRouter {
     }
 
     /// Streaming chat completion (server-sent events) used by the app's coaching panel.
+    /// Main-actor isolated so `onDelta` updates reach SwiftUI's @Published state on the main thread.
+    @MainActor
     public static func stream(phraseJSON: String, model: String, key: String, session: URLSession = .shared,
                               onDelta: (String) -> Void) async throws {
         let request = try makeRequest(model: model, key: key, stream: true, messages: [
@@ -103,6 +105,7 @@ public enum OpenRouter {
     }
 
     /// One non-streaming chat completion, used by `openrouter-check`.
+    @MainActor
     public static func complete(prompt: String, system: String = coachInstruction, model: String, key: String,
                                 session: URLSession = .shared) async throws -> String {
         let request = try makeRequest(model: model, key: key, stream: false, messages: [
