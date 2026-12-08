@@ -20,6 +20,8 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(take.events.first?.voicing, [50, 57, 60, 65])
         XCTAssertEqual(take.clip.chords.map(\.symbol), ["Dm7", "G7", "Cmaj7"])
         XCTAssertEqual(take.clip.notes.count, 12)
+        XCTAssertEqual(take.request.recording, take.clip, "The quantized take is both shown and sent by default")
+        XCTAssertTrue(take.quantizeOn)
         XCTAssertTrue(take.clip.notes.allSatisfy { $0.velocity == 84 })
         XCTAssertEqual(take.clip.notes.first?.start, 0)
         XCTAssertEqual(take.clip.duration, 2.27, accuracy: 0.35)
@@ -49,12 +51,13 @@ final class SessionTests: XCTestCase {
         session.toggleRecording()
 
         let take = try XCTUnwrap(session.record)
-        XCTAssertEqual(take.clip.notes.map(\.pitch), [62, 65])
-        XCTAssertEqual(take.clip.notes.map(\.velocity), [101, 40])
-        XCTAssertEqual(take.clip.notes[0].duration, 0.25, accuracy: 0.12)
-        XCTAssertEqual(take.clip.notes[1].start, 0.25, accuracy: 0.12)
-        XCTAssertEqual(take.clip.pedal.count, 1)
-        XCTAssertEqual(take.request.recording, take.clip)
+        XCTAssertEqual(take.original.notes.map(\.pitch), [62, 65])
+        XCTAssertEqual(take.original.notes.map(\.velocity), [101, 40])
+        XCTAssertEqual(take.original.notes[0].duration, 0.25, accuracy: 0.12)
+        XCTAssertEqual(take.original.notes[1].start, 0.25, accuracy: 0.12)
+        XCTAssertEqual(take.original.pedal.count, 1)
+        XCTAssertEqual(take.request.recording, take.sentClip)
+        XCTAssertEqual(take.clip.notes.map(\.velocity), [101, 40], "Quantizing keeps velocities")
         XCTAssertTrue(take.thread.isEmpty)
     }
 
@@ -145,5 +148,54 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(session.record?.thread.map(\.role), [.user, .assistant])
         XCTAssertEqual(session.record?.status, "")
         XCTAssertEqual(calls, 2)
+    }
+
+    @MainActor
+    func testTempoOverrideQuantizeToggleAndViewSwitchChangeWhatIsShownAndSent() async throws {
+        let session = Session(settings: nil, service: { _, _ in
+            CoachReply(suggestion: CoachSuggestion(advice: "ok", chords: [], notes: []), usedResponseFormat: true, attempts: 1)
+        })
+        session.startRecording()
+        session.receive(60, down: true)
+        try await Task.sleep(for: .milliseconds(180))
+        session.receive(60, down: false)
+        session.receive(64, down: true)
+        try await Task.sleep(for: .milliseconds(180))
+        session.receive(64, down: false)
+        session.stopRecording()
+        var take = try XCTUnwrap(session.record)
+        let id = take.id
+        XCTAssertTrue(take.quantizeOn && take.showQuantized)
+        XCTAssertEqual(take.bpm, take.estimatedBPM)
+        let eighth = 30 / take.bpm
+        XCTAssertTrue(take.clip.notes.allSatisfy { ($0.start / eighth).rounded() * eighth - $0.start < 0.001 })
+
+        session.setBPM(id, 60)
+        take = try XCTUnwrap(session.record)
+        XCTAssertEqual(take.bpm, 60)
+        XCTAssertEqual(take.request.tempo, TempoSetting(bpm: 60, quantized: true))
+        XCTAssertTrue(take.clip.notes.allSatisfy { abs($0.start / 0.5 - ($0.start / 0.5).rounded()) < 0.01 }, "Eighths at 60 BPM are 0.5 s")
+        session.setBPM(id, 1000)
+        XCTAssertEqual(session.record?.bpm, Quantizer.manualRange.upperBound, "Typed tempos are clamped")
+
+        session.setShowQuantized(id, false)
+        take = try XCTUnwrap(session.record)
+        XCTAssertEqual(take.clip, take.original, "The Original view shows the take as played")
+        XCTAssertEqual(take.request.recording, take.quantized.clip, "...while the coach still gets the quantized take")
+
+        session.setQuantize(id, false)
+        take = try XCTUnwrap(session.record)
+        XCTAssertEqual(take.request.recording, take.original)
+        XCTAssertEqual(take.request.tempo?.quantized, false)
+        session.setQuantize(id, true)
+        session.setShowQuantized(id, true)
+        XCTAssertEqual(session.record?.clip, session.record?.quantized.clip)
+
+        session.send(id)
+        try await Task.sleep(for: .milliseconds(150))
+        session.setBPM(id, 90)
+        session.setQuantize(id, false)
+        XCTAssertEqual(session.record?.bpm, Quantizer.manualRange.upperBound, "Tempo is locked once the coach has the take")
+        XCTAssertEqual(session.record?.quantizeOn, true)
     }
 }

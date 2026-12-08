@@ -20,10 +20,12 @@
 		5B634113B741541366A7CC6B /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A7A55D0C47A5402E3270FD /* main.swift */; };
 		5E65F7EE1C1D1B6A36D5655C /* OpenRouterClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2660ED3D2E322A5E1746980 /* OpenRouterClient.swift */; };
 		74B6F783C1B71D20ABC16204 /* Performance.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FDE99449BE912A28AC7F161 /* Performance.swift */; };
+		A664DCD68A461C7B9C77AC49 /* QuantizeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 682D49AF50FA9C60A1649169 /* QuantizeTests.swift */; };
 		AF0E796F144C9DE7F280F020 /* ProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D3DF837B9CB68D87B48114 /* ProviderTests.swift */; };
 		BA7FF79E8111973E1E0D6970 /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95C614C1FF1E5E8FAE2A26B /* Studio.swift */; };
 		CE2073E8CCE9C2CC0A2E4AB1 /* PerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E93433BB94D0AE85EF5D26D /* PerformanceTests.swift */; };
 		DD269A6B702DCB29E2742EF6 /* Player.swift in Sources */ = {isa = PBXBuildFile; fileRef = E24F48B28FC3526F1DD6F2B0 /* Player.swift */; };
+		EAFEF1CA8733B1CA7225BCF1 /* Quantize.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA167E69AB14EB109C24BEB /* Quantize.swift */; };
 		FB6EA6D2F65605C8E2C91894 /* Provider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408EA4BD0AA0E77E58B89A93 /* Provider.swift */; };
 		FE751CB08D0E1AF561701AD3 /* Suggestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 092D1442E4C7DC5B62F91FCA /* Suggestions.swift */; };
 /* End PBXBuildFile section */
@@ -67,8 +69,10 @@
 		3FDE99449BE912A28AC7F161 /* Performance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Performance.swift; sourceTree = "<group>"; };
 		408EA4BD0AA0E77E58B89A93 /* Provider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Provider.swift; sourceTree = "<group>"; };
 		4E93433BB94D0AE85EF5D26D /* PerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceTests.swift; sourceTree = "<group>"; };
+		5FA167E69AB14EB109C24BEB /* Quantize.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Quantize.swift; sourceTree = "<group>"; };
 		625C46ABA9B3BFB470D8FF2E /* Harmony.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Harmony.swift; sourceTree = "<group>"; };
 		65A09D0F6CF093BB1B26FD80 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		682D49AF50FA9C60A1649169 /* QuantizeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuantizeTests.swift; sourceTree = "<group>"; };
 		74FDA6D80994611A340464DF /* Jazz Harmony Coach.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Jazz Harmony Coach.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A94F98BDE0856A76BF7AA06 /* CoachChat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachChat.swift; sourceTree = "<group>"; };
 		7D163F2B73E9D097297F3623 /* HarmonyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HarmonyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -129,6 +133,7 @@
 				625C46ABA9B3BFB470D8FF2E /* Harmony.swift */,
 				F2660ED3D2E322A5E1746980 /* OpenRouterClient.swift */,
 				3FDE99449BE912A28AC7F161 /* Performance.swift */,
+				5FA167E69AB14EB109C24BEB /* Quantize.swift */,
 				092D1442E4C7DC5B62F91FCA /* Suggestions.swift */,
 			);
 			path = Core;
@@ -163,6 +168,7 @@
 				166EC29BE17F07B7AC08AC8C /* HarmonyTests.swift */,
 				4E93433BB94D0AE85EF5D26D /* PerformanceTests.swift */,
 				F2D3DF837B9CB68D87B48114 /* ProviderTests.swift */,
+				682D49AF50FA9C60A1649169 /* QuantizeTests.swift */,
 				19D9B06A7BF6B4692C01CB28 /* SessionTests.swift */,
 			);
 			path = Tests;
@@ -368,6 +374,7 @@
 				548DE3360CD9830A91791488 /* Harmony.swift in Sources */,
 				5E65F7EE1C1D1B6A36D5655C /* OpenRouterClient.swift in Sources */,
 				74B6F783C1B71D20ABC16204 /* Performance.swift in Sources */,
+				EAFEF1CA8733B1CA7225BCF1 /* Quantize.swift in Sources */,
 				FE751CB08D0E1AF561701AD3 /* Suggestions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -379,6 +386,7 @@
 				1ACEF38AC98AEFE0CEB37E85 /* HarmonyTests.swift in Sources */,
 				CE2073E8CCE9C2CC0A2E4AB1 /* PerformanceTests.swift in Sources */,
 				AF0E796F144C9DE7F280F020 /* ProviderTests.swift in Sources */,
+				A664DCD68A461C7B9C77AC49 /* QuantizeTests.swift in Sources */,
 				304ADC861D7DA7F43CC1B808 /* SessionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

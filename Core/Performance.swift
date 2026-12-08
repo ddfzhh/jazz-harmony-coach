@@ -246,9 +246,11 @@ public struct CoachRequest: Encodable, Sendable {
     public let recording: Clip
     public let detectedChords: [ChordEvent]
     public let ruleIdeas: [Suggestion]
+    /// When set, the recording is sent with the tempo and with positions in beats as well as seconds.
+    public let tempo: TempoSetting?
 
     public init(tune: String?, key: String?, changes: [[String]], startingChange: Int, recording: Clip,
-                detectedChords: [ChordEvent], ruleIdeas: [Suggestion]) {
+                detectedChords: [ChordEvent], ruleIdeas: [Suggestion], tempo: TempoSetting? = nil) {
         self.tune = tune
         self.key = key
         self.changes = changes
@@ -256,6 +258,29 @@ public struct CoachRequest: Encodable, Sendable {
         self.recording = recording
         self.detectedChords = detectedChords
         self.ruleIdeas = ruleIdeas
+        self.tempo = tempo
+    }
+
+    /// The same request with a different recording, chords and tempo.
+    public func with(recording: Clip, detectedChords: [ChordEvent], tempo: TempoSetting?) -> CoachRequest {
+        CoachRequest(tune: tune, key: key, changes: changes, startingChange: startingChange, recording: recording,
+                     detectedChords: detectedChords, ruleIdeas: ruleIdeas, tempo: tempo)
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case tune, key, changes, startingChange, recording, detectedChords, ruleIdeas
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(tune, forKey: .tune)
+        try container.encodeIfPresent(key, forKey: .key)
+        try container.encode(changes, forKey: .changes)
+        try container.encode(startingChange, forKey: .startingChange)
+        if let tempo { try container.encode(TakeJSON(clip: recording, tempo: tempo), forKey: .recording) }
+        else { try container.encode(recording, forKey: .recording) }
+        try container.encode(detectedChords, forKey: .detectedChords)
+        try container.encode(ruleIdeas, forKey: .ruleIdeas)
     }
 }
 
@@ -314,4 +339,39 @@ extension CoachSuggestion {
             chords: chords.map { ChordMark(symbol: $0.0, start: $0.1) },
             notes: Clip(notes: notes).notes)
     }()
+}
+
+extension Clip {
+    /// A human-sounding take at `bpm`: a ii-V-I with a right-hand line, every note a little early or late, chord notes
+    /// slightly spread, lengths uneven. Deterministic for a seed. The first note starts at 0.
+    public static func sampleJittered(bpm: Double = 96, seed: UInt64 = 7) -> Clip {
+        var state = seed &* 6364136223846793005 &+ 1442695040888963407
+        func jitter(_ range: Double) -> Double {
+            state = state &* 6364136223846793005 &+ 1442695040888963407
+            return (Double(state >> 33) / Double(1 << 31) * 2 - 1) * range
+        }
+        let eighth = 30 / bpm
+        // (grid start, length in eighths, pitches)
+        let parts: [(Int, Int, [Int])] = [
+            (0, 4, [50, 57, 60]), (4, 4, [55, 59, 62]), (8, 6, [48, 55, 59]),
+            (0, 2, [65]), (2, 1, [69]), (3, 1, [67]), (4, 3, [65]), (7, 1, [62]), (8, 6, [64])
+        ]
+        var notes: [NoteEvent] = []
+        for (start, length, pitches) in parts {
+            let hit = jitter(0.028)
+            for pitch in pitches {
+                notes.append(NoteEvent(pitch: pitch, start: max(0, Double(start) * eighth + hit + jitter(0.012)),
+                                       duration: max(0.05, Double(length) * eighth * 0.92 + jitter(0.05)), velocity: 70 + Int(jitter(10))))
+            }
+        }
+        let first = notes.map(\.start).min() ?? 0
+        let marks = [("Dm7", 0), ("G7", 4), ("Cmaj7", 8)].map { ChordMark(symbol: $0.0, start: max(0, Double($0.1) * eighth + jitter(0.02) - first)) }
+        return Clip(notes: notes.map { var note = $0; note.start = ($0.start - first); return note }, chords: marks)
+    }
+
+    /// The chords of `sampleJittered`, as the detector would report them.
+    public static func sampleJitteredChords(of clip: Clip) -> [ChordEvent] {
+        let voicings = [("Dm7", [50, 57, 60, 65]), ("G7", [55, 59, 62, 65]), ("Cmaj7", [48, 55, 59, 64])]
+        return zip(voicings, clip.chords).map { ChordEvent(symbol: $0.0.0, voicing: $0.0.1, start: $0.1.start, duration: 1.0) }
+    }
 }

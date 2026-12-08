@@ -48,11 +48,17 @@ do {
 if suggestMode {
     if !modelGiven { model = defaultModel }
     print("Model: \(model)")
-    let chords = Clip.sampleTwoFiveOneChords
+    // A loosely played ii-V-I (really 96 BPM, notes up to ~40 ms early or late), tidied the way the app does it.
+    let raw = Clip.sampleJittered(bpm: 96)
+    let estimate = Quantizer.estimateTempo(raw)
+    let tempo = (estimate.bpm * 2).rounded() / 2
+    let tidy = Quantizer.quantize(raw, bpm: tempo)
+    let chords = Quantizer.snap(Clip.sampleJitteredChords(of: raw), bpm: tempo, origin: tidy.origin)
     let request = CoachRequest(tune: "ii–V–I", key: "C", changes: [["Dm7"], ["G7"], ["Cmaj7"], ["Cmaj7"]], startingChange: 0,
-                               recording: Clip.sampleTwoFiveOne, detectedChords: chords,
-                               ruleIdeas: Harmony.suggestions(for: chords, key: 0, next: "Cmaj7"))
-    print("Sent: \(Clip.sampleTwoFiveOne.notes.count) recorded notes (Dm7 → G7 → Cmaj7)")
+                               recording: tidy.clip, detectedChords: chords,
+                               ruleIdeas: Harmony.suggestions(for: chords, key: 0, next: "Cmaj7"),
+                               tempo: TempoSetting(bpm: tempo, quantized: true))
+    print("Sent: \(raw.notes.count) notes played unevenly at 96 BPM; estimated \(tempo) BPM; quantized to eighths of \(String(format: "%.4f", 30 / tempo)) s")
     let thread = [ChatMessage(role: .user, text: CoachChat.defaultAsk)]
     let started = ContinuousClock.now
     do {
@@ -62,6 +68,11 @@ if suggestMode {
         let suggestion = reply.suggestion
         let clip = suggestion.clip
         print("Result: VALID playable sequence in \(String(format: "%.1f", Double(took.components.seconds) + Double(took.components.attoseconds) / 1e18)) s")
+        if let grid = reply.grid {
+            print("Grid: \(grid.onGrid) of \(grid.notes) notes already on the eighth-note grid; \(grid.snapped) slightly off and snapped; \(grid.notes - grid.onGrid - grid.snapped) left as played")
+            let starts = suggestion.notes.map { $0.start / grid.eighth }
+            print("Starts in eighths: " + Set(starts.map { String(format: "%.2f", $0) }).sorted { Double($0)! < Double($1)! }.joined(separator: " "))
+        }
         print("Response format: \(reply.usedResponseFormat ? "json_schema accepted" : "json_schema rejected, prompt-only fallback"), \(reply.attempts) attempt(s)")
         print("Parsed suggestion: \(suggestion.notes.count) notes, \(suggestion.chords.count) chord changes, \(String(format: "%.2f", clip.duration)) s, pitches \(Harmony.pitchLabel(clip.notes.map(\.pitch).min()!))–\(Harmony.pitchLabel(clip.notes.map(\.pitch).max()!))")
         print("Chords: " + suggestion.chords.map { "\($0.symbol)@\(String(format: "%.2f", $0.start))s" }.joined(separator: "  "))

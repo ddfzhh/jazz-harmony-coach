@@ -179,8 +179,14 @@ public enum OpenRouter {
                 continue
             }
             do {
-                let suggestion = try CoachSuggestion.parse(text, textOnly: true)
-                return CoachReply(suggestion: suggestion, usedResponseFormat: useFormat, attempts: attempts)
+                var suggestion = try CoachSuggestion.parse(text, textOnly: true)
+                var report: GridReport?
+                if let tempo = request.tempo, tempo.quantized, !suggestion.notes.isEmpty {
+                    let snapped = Quantizer.snapToGrid(suggestion, bpm: tempo.bpm)
+                    suggestion = snapped.suggestion
+                    report = snapped.report
+                }
+                return CoachReply(suggestion: suggestion, usedResponseFormat: useFormat, attempts: attempts, grid: report)
             } catch let error as SuggestionError {
                 if attempts >= 2 { throw error }
                 messages.append(["role": "assistant", "content": text])

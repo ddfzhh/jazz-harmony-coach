@@ -16,6 +16,12 @@ Choose **ii–V–I**, then pick a key. Each recognized attack moves the chart f
 
 For example, B–D–F–A reads as Bm7b5 in free play. On a G7 change the same notes read as G9, with B as the third and A as the ninth.
 
+## Steady the timing before the coach hears it
+
+When you press **Stop**, the app estimates the take's tempo from your note onsets (it tries 50–200 BPM and checks how well your notes sit on an eighth-note grid), then snaps every note to the nearest eighth note at that tempo. Notes struck together stay together, no note is shorter than an eighth, and the pedal snaps too. Velocities are kept.
+
+Above "Your take" you can change the **Tempo** (type a number or use the stepper), switch **Quantize to eighths** off, or flip between **Original** and **Quantized** to see and hear the difference. Faint lines on the piano roll mark eighths, beats and bars. The quantized take is what the coach receives: notes in seconds and in beats, the BPM, and a note telling the coach to stay on the same tempo and eighth-note grid. If a reply is slightly off the grid, the app moves it onto the grid instead of rejecting it. The tempo is locked once the coach has seen the take.
+
 ## Add model coaching
 
 You need an OpenRouter API key. If you don't have one, create it at https://openrouter.ai/keys. There are two ways to give it to the app:
@@ -41,7 +47,7 @@ make openrouter-check
 
 It uses `anthropic/claude-opus-5.5` by default. To try another model, run `make openrouter-check MODEL=openai/gpt-6.2-astra`. The check uses the same key order as the app: `OPENROUTER_API_KEY` first, then the key saved in Settings. If no key is found, it tells you to create one at https://openrouter.ai/keys. It also explains the common errors in plain words: an invalid key, no credits, rate limits, an unknown model, and no internet.
 
-To check the full record-to-suggestion path, `make suggest-check` sends the demo's Dm7 → G7 → Cmaj7 take and prints how many notes the coach's version has (default model `anthropic/claude-opus-5.5`, or pass `MODEL=`; add `FOLLOWUP='make it bluesier'` to also test a chat follow-up). If a model rejects structured output, the app repeats the request without it and relies on the prompt.
+To check the full record-to-suggestion path, `make suggest-check` sends an unevenly played Dm7 → G7 → Cmaj7 take, tidied the way the app does it, and prints how many notes the coach's version has (default model `anthropic/claude-opus-5.5`, or pass `MODEL=`; add `FOLLOWUP='make it bluesier'` to also test a chat follow-up). If a model rejects structured output, the app repeats the request without it and relies on the prompt.
 
 ## Charts and tests
 

@@ -288,6 +288,34 @@ final class OpenRouterCheckTests: XCTestCase {
     }
 }
 
+extension OpenRouterCheckTests {
+    @MainActor
+    func testChatSnapsSlightlyOffGridRepliesWithoutRejectingThem() async throws {
+        let tempo = TempoSetting(bpm: 96, quantized: true)  // one eighth = 0.3125 s
+        let request = CoachRequest(tune: nil, key: nil, changes: [], startingChange: 0, recording: .sampleTwoFiveOne,
+                                   detectedChords: [], ruleIdeas: [], tempo: tempo)
+        // Starts at 0.0 and 0.3125 are exact, 0.33 and 0.63 are slightly off, 0.5 is off by more than a third of an eighth.
+        let reply = #"{"advice":"x","chords":[{"symbol":"Dm9","start":0.01}],"notes":[{"pitch":50,"start":0,"duration":0.3125,"velocity":70},{"pitch":57,"start":0.33,"duration":0.3,"velocity":70},{"pitch":60,"start":0.63,"duration":0.6,"velocity":70},{"pitch":64,"start":0.5,"duration":0.125,"velocity":70}]}"#
+        let body = try JSONSerialization.data(withJSONObject: ["choices": [["message": ["role": "assistant", "content": reply]]]])
+        let result = try await OpenRouter.chat(request: request, thread: [ChatMessage(role: .user, text: "Go")], system: "S", model: "m", key: "k",
+                                               session: canned(status: 200, body: String(decoding: body, as: UTF8.self)))
+        let grid = try XCTUnwrap(result.grid)
+        XCTAssertEqual(grid, GridReport(notes: 4, onGrid: 1, snapped: 2, eighth: 0.3125))
+        let notes = result.suggestion.notes
+        XCTAssertEqual(notes.map(\.start), [0, 0.3125, 0.5, 0.625])
+        XCTAssertEqual(notes[1].duration, 0.3125, accuracy: 1e-6)
+        XCTAssertEqual(notes[3].start + notes[3].duration, 1.25, accuracy: 1e-6)
+        XCTAssertEqual(notes[2].start, 0.5, "A note far from the grid is kept, not rejected")
+        XCTAssertEqual(notes[2].duration, 0.125)
+        XCTAssertEqual(result.suggestion.chords.first?.start, 0)
+        // The system message always carries the grid rule, and the first user message carries the tempo line.
+        let sent = try XCTUnwrap(JSONSerialization.jsonObject(with: CannedFixture.lastBody) as? [String: Any])
+        let messages = try XCTUnwrap(sent["messages"] as? [[String: String]])
+        XCTAssertTrue(messages[1]["content"]!.contains("quantized to eighth notes at 96.0 BPM"))
+        XCTAssertTrue(messages[1]["content"]!.contains("\"start_beat\""))
+    }
+}
+
 final class CoachPromptTests: XCTestCase {
     private func settings(_ name: String) -> (ProviderSettings, UserDefaults) {
         let defaults = UserDefaults(suiteName: name)!

@@ -56,6 +56,10 @@ private struct Eyebrow: View {
     }
 }
 
+private func bpmText(_ bpm: Double) -> String {
+    bpm == bpm.rounded() ? String(Int(bpm)) : String(format: "%.1f", bpm)
+}
+
 private func noteLabel(_ midi: Int) -> String { Harmony.pitchLabel(midi) }
 
 private func clock(_ seconds: Double) -> String {
@@ -255,14 +259,16 @@ private struct Studio: View {
                 .disabled(!session.canSend)
             }
         }
-        ClipCard(title: "Your take", color: mint, target: .init(take: record.id, part: .mine), clip: record.clip, player: player)
+        ClipCard(title: record.isQuantizedShown ? "Your take · quantized" : "Your take", color: mint,
+                 target: .init(take: record.id, part: .mine), clip: record.clip, bpm: record.bpm, gridOrigin: record.gridOrigin,
+                 controls: AnyView(TempoControls(record: record, session: session)), player: player)
         if record.thread.isEmpty && !record.sending {
             Text("Press Send to coach, or type a request below (for example “make it bluesy”). The coach answers with a version that plays back with its keys lit in orange. Then keep chatting for more versions.")
                 .font(.callout).foregroundStyle(.secondary).padding(14).frame(maxWidth: .infinity, alignment: .leading)
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(amber.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4])))
         }
         ForEach(record.thread) { message in
-            ChatBubble(message: message, take: record.id, player: player).id(message.id)
+            ChatBubble(message: message, take: record.id, gridBPM: record.quantizeOn ? record.bpm : nil, player: player).id(message.id)
         }
         if record.sending {
             HStack(spacing: 8) {
@@ -314,9 +320,43 @@ private struct Studio: View {
     }
 }
 
+/// Tempo, the Quantize switch, and the Original / Quantized view for "Your take".
+private struct TempoControls: View {
+    let record: PhraseRecord
+    @ObservedObject var session: Session
+
+    var body: some View {
+        let bpm = Binding(get: { record.bpm }, set: { session.setBPM(record.id, $0) })
+        HStack(spacing: 10) {
+            Eyebrow("Tempo")
+            TextField("BPM", value: bpm, format: .number.precision(.fractionLength(0...1)))
+                .textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing).frame(width: 62)
+                .accessibilityLabel("Tempo in beats per minute").disabled(record.tempoLocked)
+            Stepper("Tempo", value: bpm, in: Quantizer.manualRange, step: 1).labelsHidden().disabled(record.tempoLocked)
+            Text("BPM").foregroundStyle(.secondary)
+            if record.bpm != record.estimatedBPM && !record.tempoLocked {
+                Button("Use estimate \(bpmText(record.estimatedBPM))") { session.setBPM(record.id, record.estimatedBPM) }
+                    .buttonStyle(.link).font(.caption)
+            }
+            Divider().frame(height: 16)
+            Toggle("Quantize to eighths", isOn: Binding(get: { record.quantizeOn }, set: { session.setQuantize(record.id, $0) }))
+                .toggleStyle(.switch).controlSize(.small).disabled(record.tempoLocked)
+            if record.tempoLocked {
+                Image(systemName: "lock.fill").foregroundStyle(.secondary).help("The coach already has this take, so its tempo and quantizing are locked.")
+            }
+            Spacer()
+            Picker("View", selection: Binding(get: { record.showQuantized }, set: { session.setShowQuantized(record.id, $0) })) {
+                Text("Original").tag(false)
+                Text("Quantized").tag(true)
+            }.pickerStyle(.segmented).labelsHidden().frame(width: 190).disabled(!record.quantizeOn)
+        }
+    }
+}
+
 private struct ChatBubble: View {
     let message: ChatMessage
     let take: UUID
+    let gridBPM: Double?
     @ObservedObject var player: ClipPlayer
 
     var body: some View {
@@ -336,7 +376,7 @@ private struct ChatBubble: View {
                 if !message.text.isEmpty { Text(message.text).textSelection(.enabled) }
                 if let version = message.suggestion {
                     ClipCard(title: "Version \(message.version ?? 1)", color: amber,
-                             target: .init(take: take, part: .version(message.id)), clip: version.clip, player: player)
+                             target: .init(take: take, part: .version(message.id)), clip: version.clip, bpm: gridBPM, player: player)
                         .id("clip-\(message.id)")
                 }
             }
@@ -449,7 +489,7 @@ private struct TakeRow: View {
                 if record.latestVersion != nil { Image(systemName: "sparkles").foregroundStyle(amber).help("Coach answered") }
             }
             Text(record.summary).font(.headline).lineLimit(2)
-            Text("\(record.clip.notes.count) notes · \(String(format: "%.1f s", record.clip.duration))")
+            Text("\(record.clip.notes.count) notes · \(String(format: "%.1f s", record.clip.duration)) · \(bpmText(record.bpm)) BPM")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .padding(10).frame(maxWidth: .infinity, alignment: .leading)
@@ -474,6 +514,9 @@ private struct ClipCard: View {
     let color: Color
     let target: ClipPlayer.Target
     let clip: Clip
+    var bpm: Double? = nil
+    var gridOrigin: Double = 0
+    var controls: AnyView? = nil
     @ObservedObject var player: ClipPlayer
 
     var body: some View {
@@ -489,10 +532,12 @@ private struct ClipCard: View {
                 Spacer()
                 Text("\(clock(position)) / \(clock(clip.duration))").font(.callout.monospacedDigit()).foregroundStyle(.secondary)
             }
-            PianoRoll(clip: clip, position: position, color: color) { time in
+            if let controls { controls }
+            PianoRoll(clip: clip, position: position, color: color, bpm: bpm, gridOrigin: gridOrigin) { time in
                 player.seek(target, clip: clip, to: time)
             }.frame(height: 92)
         }
+        .onChange(of: clip) { _, _ in if player.target == target { player.stop() } }
         .padding(14).background(color.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(color.opacity(player.target == target ? 0.5 : 0.12)))
     }
@@ -503,6 +548,8 @@ private struct PianoRoll: View {
     let clip: Clip
     let position: Double
     let color: Color
+    var bpm: Double? = nil
+    var gridOrigin: Double = 0
     let onScrub: (Double) -> Void
 
     var body: some View {
@@ -523,6 +570,21 @@ private struct PianoRoll: View {
                     context.fill(Path(CGRect(x: 0, y: y(pitch) + rowHeight - 0.5, width: size.width, height: 0.5)), with: .color(.white.opacity(0.12)))
                     context.draw(Text(noteLabel(pitch)).font(.system(size: 8, design: .monospaced)).foregroundColor(.white.opacity(0.45)),
                                  at: CGPoint(x: 3, y: y(pitch) + rowHeight / 2), anchor: .leading)
+                }
+                if let bpm {  // faint grid: eighths, beats, and a brighter line at the start of every 4/4 bar
+                    let eighth = 30 / bpm
+                    var step = Int((-gridOrigin / eighth).rounded(.up))
+                    while true {
+                        let time = gridOrigin + Double(step) * eighth
+                        if time > duration + 1e-6 { break }
+                        if time >= -1e-6 {
+                            let place = ((step % 8) + 8) % 8
+                            let alpha = place == 0 ? 0.34 : (place % 2 == 0 ? 0.17 : 0.07)
+                            context.fill(Path(CGRect(x: x(time), y: band, width: place == 0 ? 1.2 : 0.8, height: size.height - band)),
+                                         with: .color(.white.opacity(alpha)))
+                        }
+                        step += 1
+                    }
                 }
                 for span in clip.pedal {
                     context.fill(Path(CGRect(x: x(span.start), y: size.height - 3, width: max(1, x(span.end) - x(span.start)), height: 3)),
@@ -595,7 +657,8 @@ private struct Piano: View {
 /// doesn't mix in. `JHC_SNAPSHOT=/path/out.png` also renders the window to a PNG after 6 s.
 @MainActor
 private enum WindowSnapshot {
-    static var isDemo: Bool { ProcessInfo.processInfo.environment["JHC_SNAPSHOT_DEMO"] == "1" }
+    static var isQuantizeSample: Bool { ProcessInfo.processInfo.environment["JHC_SNAPSHOT_QUANTIZE"] == "1" }
+    static var isDemo: Bool { ProcessInfo.processInfo.environment["JHC_SNAPSHOT_DEMO"] == "1" || isQuantizeSample }
 
     static func scheduleIfRequested(session: Session) {
         let env = ProcessInfo.processInfo.environment
@@ -607,8 +670,13 @@ private enum WindowSnapshot {
                 let size = NSSize(width: min(1320, area.width), height: min(1180, area.height))
                 window.setFrame(NSRect(x: area.minX + 40, y: area.maxY - size.height - 20, width: size.width, height: size.height), display: true)
             }
-            session.toggleDemo()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { session.showSampleChat() }
+            if isQuantizeSample {
+                session.loadJitteredSample()
+                if env["JHC_SNAPSHOT_VIEW"] == "original", let id = session.selected { session.setShowQuantized(id, false) }
+            } else {
+                session.toggleDemo()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { session.showSampleChat() }
+            }
         }
         guard let path = env["JHC_SNAPSHOT"], !path.isEmpty else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) {

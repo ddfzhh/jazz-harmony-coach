@@ -2,24 +2,62 @@ import Foundation
 import Combine
 import HarmonyCore
 
-/// One recorded take and, once sent, the coach's version of it.
+/// One recorded take and its conversation with the coach.
 struct PhraseRecord: Identifiable {
     let id = UUID()
     let number: Int
-    let clip: Clip
+    /// The take exactly as played.
+    let original: Clip
     let events: [ChordEvent]
     let candidates: [Suggestion]
     let context: String
-    let request: CoachRequest
+    private let base: CoachRequest
+    /// The tempo the app estimated from the onsets.
+    let estimatedBPM: Double
+    /// The tempo used for the grid. Changing it re-quantizes at once.
+    var bpm: Double { didSet { quantized = Quantizer.quantize(original, bpm: bpm) } }
+    /// Whether the coach gets the quantized take (and the app shows it by default).
+    var quantizeOn = true
+    /// Which version "Your take" shows and plays while quantizing is on.
+    var showQuantized = true
+    private(set) var quantized: QuantizedClip
     /// The conversation with the coach about this take. Empty until the take is sent.
     var thread: [ChatMessage] = []
     var status = ""
     var sending = false
 
+    init(number: Int, original: Clip, events: [ChordEvent], candidates: [Suggestion], context: String,
+         base: CoachRequest, estimatedBPM: Double) {
+        self.number = number
+        self.original = original
+        self.events = events
+        self.candidates = candidates
+        self.context = context
+        self.base = base
+        self.estimatedBPM = estimatedBPM
+        bpm = estimatedBPM
+        quantized = Quantizer.quantize(original, bpm: estimatedBPM)
+    }
+
+    var isQuantizedShown: Bool { quantizeOn && showQuantized }
+    /// What "Your take" shows, plays and lights up on the keyboard.
+    var clip: Clip { isQuantizedShown ? quantized.clip : original }
+    /// Grid point 0 in the shown clip's time.
+    var gridOrigin: Double { isQuantizedShown ? 0 : quantized.origin }
+    /// What the coach receives.
+    var sentClip: Clip { quantizeOn ? quantized.clip : original }
+    var tempo: TempoSetting { TempoSetting(bpm: bpm, quantized: quantizeOn) }
+    var request: CoachRequest {
+        base.with(recording: sentClip,
+                  detectedChords: quantizeOn ? Quantizer.snap(events, bpm: bpm, origin: quantized.origin) : events,
+                  tempo: tempo)
+    }
+    /// The tempo and quantizing can't change once the coach has seen the take.
+    var tempoLocked: Bool { !thread.isEmpty || sending }
     var latestVersion: CoachSuggestion? { thread.last { $0.suggestion != nil }?.suggestion }
 
     var summary: String {
-        events.isEmpty ? "\(clip.notes.count) notes" : events.map(\.symbol).joined(separator: " → ")
+        events.isEmpty ? "\(original.notes.count) notes" : events.map(\.symbol).joined(separator: " → ")
     }
 }
 
@@ -144,16 +182,42 @@ final class Session: ObservableObject {
         events.removeAll()
         began = nil
         guard !clip.notes.isEmpty else { return }
+        addTake(clip: clip, events: taken)
+    }
+
+    /// Adds a finished take: estimates its tempo and quantizes it to eighth notes at that tempo.
+    private func addTake(clip: Clip, events taken: [ChordEvent]) {
         let next = changes.isEmpty ? nil : changes[(position + 1) % changes.count]
         let candidates = Harmony.suggestions(for: taken, key: key, next: next)
         count += 1
         let keyName = key.map(Harmony.noteName)
+        let estimate = (Quantizer.estimateTempo(clip).bpm * 2).rounded() / 2
         let request = CoachRequest(tune: tune?.title, key: keyName, changes: bars, startingChange: startingPosition,
                                    recording: clip, detectedChords: taken, ruleIdeas: candidates)
-        let take = PhraseRecord(number: count, clip: clip, events: taken, candidates: candidates,
-                                context: [tune?.title, keyName].compactMap { $0 }.joined(separator: " · "), request: request)
+        let take = PhraseRecord(number: count, original: clip, events: taken, candidates: candidates,
+                                context: [tune?.title, keyName].compactMap { $0 }.joined(separator: " · "),
+                                base: request, estimatedBPM: estimate)
         records.insert(take, at: 0)
         selected = take.id
+    }
+
+    func setBPM(_ id: UUID, _ value: Double) {
+        guard value.isFinite else { return }
+        update(id) { guard !$0.tempoLocked else { return }; $0.bpm = min(max(value, Quantizer.manualRange.lowerBound), Quantizer.manualRange.upperBound) }
+    }
+
+    func setQuantize(_ id: UUID, _ on: Bool) {
+        update(id) { guard !$0.tempoLocked else { return }; $0.quantizeOn = on }
+    }
+
+    func setShowQuantized(_ id: UUID, _ on: Bool) {
+        update(id) { $0.showQuantized = on }
+    }
+
+    /// Screenshot hook: a loosely played ii-V-I take, as if just recorded.
+    func loadJitteredSample() {
+        let clip = Clip.sampleJittered()
+        addTake(clip: clip, events: Clip.sampleJitteredChords(of: clip))
     }
 
     // MARK: Input

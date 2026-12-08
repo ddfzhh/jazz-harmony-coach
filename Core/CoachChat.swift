@@ -34,6 +34,9 @@ public enum CoachPrompt {
     earlier replies. If the student only asks a question and no new playing is needed, use "notes": [].
     - chords: one entry per chord change in your notes, with jazz symbols like Dm9, G13, Cmaj9. Empty when notes is empty.
     - advice: your words to the student, as described above.
+    - Tempo and grid: when the take JSON says "quantized": true, the student's timing was cleaned up to an eighth-note \
+    grid at "tempo_bpm". Keep that tempo, and put every note start and duration of your reply on that grid, as whole \
+    multiples of one eighth ("eighth_seconds"), counted from time 0. Times stay in seconds.
     """
 
     public static func system(teaching: String) -> String {
@@ -78,7 +81,7 @@ public enum CoachChat {
             switch message.role {
             case .user:
                 if messages.isEmpty {
-                    messages.append(["role": "user", "content": "Student’s take (JSON):\n\(take)\n\nStudent: \(message.text)"])
+                    messages.append(["role": "user", "content": firstMessage(take: take, request: request, text: message.text)])
                 } else {
                     messages.append(["role": "user", "content": message.text])
                 }
@@ -88,9 +91,14 @@ public enum CoachChat {
             }
         }
         if messages.isEmpty {
-            messages.append(["role": "user", "content": "Student’s take (JSON):\n\(take)\n\nStudent: \(defaultAsk)"])
+            messages.append(["role": "user", "content": firstMessage(take: take, request: request, text: defaultAsk)])
         }
         return messages
+    }
+
+    private static func firstMessage(take: String, request: CoachRequest, text: String) -> String {
+        let note = request.tempo.map { "\n\n" + $0.contextNote } ?? ""
+        return "Student’s take (JSON):\n\(take)\(note)\n\nStudent: \(text)"
     }
 
     /// Wraps a validated reply as a thread message. Replies with notes get the next version number.
@@ -107,10 +115,13 @@ public struct CoachReply: Sendable {
     /// False when the model rejected `response_format` and the request was repeated with the prompt alone.
     public let usedResponseFormat: Bool
     public let attempts: Int
+    /// How well the reply kept to the take's grid. Nil when the take wasn't quantized or the reply has no notes.
+    public let grid: GridReport?
 
-    public init(suggestion: CoachSuggestion, usedResponseFormat: Bool, attempts: Int) {
+    public init(suggestion: CoachSuggestion, usedResponseFormat: Bool, attempts: Int, grid: GridReport? = nil) {
         self.suggestion = suggestion
         self.usedResponseFormat = usedResponseFormat
         self.attempts = attempts
+        self.grid = grid
     }
 }
