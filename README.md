@@ -18,7 +18,26 @@ For example, B–D–F–A reads as Bm7b5 in free play. On a G7 change the same 
 
 ## Add model coaching
 
-Open **Jazz Harmony Coach → Settings** (⌘,). Paste your OpenRouter API key, click **Save key**, and select Claude Sonnet, Gemini, or a custom OpenRouter model ID. The app stores the key in macOS Keychain. After each phrase it sends the voicings, chord names, timing, chart, key and rule suggestions to OpenRouter. The model’s feedback appears as it arrives. Removing the key returns the app to local rules-only coaching.
+You need an OpenRouter API key. If you don't have one, create it at https://openrouter.ai/keys. There are two ways to give it to the app:
+
+1. **In the app:** open **Jazz Harmony Coach → Settings** (⌘,), paste the key, and click **Save key**. The app stores it in macOS Keychain.
+2. **Environment variable:** in Terminal, run `export OPENROUTER_API_KEY=your-key-here`, then start the app from that same Terminal window by running `".build/DerivedData/Build/Products/Debug/Jazz Harmony Coach.app/Contents/MacOS/Jazz Harmony Coach"`. An app opened from Finder, the Dock or Xcode's Run button can't see a variable set in Terminal, so for those use the Settings key field.
+
+The environment variable wins over the saved key. Settings shows which one is in use. If neither is set, the app keeps working with rules-only coaching and tells you where to create a key.
+
+In Settings you can also pick the coaching model: **Claude Opus 5.5** (`anthropic/claude-opus-5.5`), **Claude Sonnet 4.6**, **Gemini 3.1 Pro Preview**, or any custom OpenRouter model slug from https://openrouter.ai/models.
+
+After each phrase the app sends the voicings, chord names, timing, chart, key and rule suggestions to OpenRouter. The model's feedback appears as it arrives.
+
+## Check the OpenRouter connection
+
+From Terminal in this folder, send one jazz-coaching request (a Dm7 → G7 → Cmaj7 phrase) and print the answer:
+
+```sh
+make openrouter-check
+```
+
+It uses `anthropic/claude-opus-5.5` by default. To try another model, run `make openrouter-check MODEL=anthropic/claude-sonnet-4.6`. The check uses the same key order as the app: `OPENROUTER_API_KEY` first, then the key saved in Settings. If no key is found, it tells you to create one at https://openrouter.ai/keys. It also explains the common errors in plain words: an invalid key, no credits, rate limits, an unknown model, and no internet.
 
 ## Charts and tests
 
@@ -32,7 +51,3 @@ xcodebuild -scheme 'Jazz Harmony Coach' -destination 'platform=macOS' test
 ```
 
 The generated project is included. If you change the target layout in `project.yml`, regenerate the project with XcodeGen.
-
-## If Xcode asks to install components
-
-The first time you open Xcode on a Mac, it may ask to install extra components. Click **Install** and enter your Mac password. If building from Terminal says "xcodebuild failed to load a required plug-in", run `sudo xcodebuild -runFirstLaunch` once, then try again.

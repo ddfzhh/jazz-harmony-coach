@@ -31,6 +31,12 @@ targets:
         ENABLE_APP_SANDBOX: NO
         MARKETING_VERSION: '1.0'
         CURRENT_PROJECT_VERSION: 1
+  openrouter-check:
+    type: tool
+    platform: macOS
+    sources: [CLI]
+    dependencies:
+      - target: HarmonyCore
   HarmonyTests:
     type: bundle.unit-test
     platform: macOS
@@ -50,3 +56,7 @@ schemes:
         Jazz Harmony Coach: all
     test:
       targets: [HarmonyTests]
+  openrouter-check:
+    build:
+      targets:
+        openrouter-check: all

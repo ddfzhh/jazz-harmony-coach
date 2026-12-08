@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		1ACEF38AC98AEFE0CEB37E85 /* HarmonyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 166EC29BE17F07B7AC08AC8C /* HarmonyTests.swift */; };
+		281FD885399FCC25217C48E8 /* libHarmonyCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */; };
 		29E3864E921B1B10C38D3E3C /* Tunes.json in Resources */ = {isa = PBXBuildFile; fileRef = CBD93A7D478A0349E64F6BF4 /* Tunes.json */; };
 		2A45D57CB073A7F789E10FC7 /* libHarmonyCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */; };
 		304ADC861D7DA7F43CC1B808 /* SessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19D9B06A7BF6B4692C01CB28 /* SessionTests.swift */; };
@@ -15,6 +16,8 @@
 		548DE3360CD9830A91791488 /* Harmony.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625C46ABA9B3BFB470D8FF2E /* Harmony.swift */; };
 		54A076EFE89FDF687FD5FE98 /* libHarmonyCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */; };
 		5AD5C8426DD7542B72ABEA24 /* Input.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB24E2A40081CE2E31FCEA33 /* Input.swift */; };
+		5B634113B741541366A7CC6B /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4A7A55D0C47A5402E3270FD /* main.swift */; };
+		5E65F7EE1C1D1B6A36D5655C /* OpenRouterClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2660ED3D2E322A5E1746980 /* OpenRouterClient.swift */; };
 		AF0E796F144C9DE7F280F020 /* ProviderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D3DF837B9CB68D87B48114 /* ProviderTests.swift */; };
 		BA7FF79E8111973E1E0D6970 /* Studio.swift in Sources */ = {isa = PBXBuildFile; fileRef = A95C614C1FF1E5E8FAE2A26B /* Studio.swift */; };
 		FB6EA6D2F65605C8E2C91894 /* Provider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408EA4BD0AA0E77E58B89A93 /* Provider.swift */; };
@@ -43,6 +46,13 @@
 			remoteGlobalIDString = 21B8F5E1C2EBF28924617B17;
 			remoteInfo = HarmonyCore;
 		};
+		EEEE7A6E1B3E5FA3F277C698 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 49F8B9F17009CC0F0E61FE94 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 21B8F5E1C2EBF28924617B17;
+			remoteInfo = HarmonyCore;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -56,8 +66,11 @@
 		74FDA6D80994611A340464DF /* Jazz Harmony Coach.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Jazz Harmony Coach.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		7D163F2B73E9D097297F3623 /* HarmonyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HarmonyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A95C614C1FF1E5E8FAE2A26B /* Studio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Studio.swift; sourceTree = "<group>"; };
+		B5E8688C92477D841FCE30EB /* openrouter-check */ = {isa = PBXFileReference; includeInIndex = 0; path = "openrouter-check"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4A7A55D0C47A5402E3270FD /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		CB24E2A40081CE2E31FCEA33 /* Input.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Input.swift; sourceTree = "<group>"; };
 		CBD93A7D478A0349E64F6BF4 /* Tunes.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Tunes.json; sourceTree = "<group>"; };
+		F2660ED3D2E322A5E1746980 /* OpenRouterClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRouterClient.swift; sourceTree = "<group>"; };
 		F2D3DF837B9CB68D87B48114 /* ProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -67,6 +80,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				54A076EFE89FDF687FD5FE98 /* libHarmonyCore.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C9A4FFD3702EE606EE0C8D6C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				281FD885399FCC25217C48E8 /* libHarmonyCore.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -96,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				625C46ABA9B3BFB470D8FF2E /* Harmony.swift */,
+				F2660ED3D2E322A5E1746980 /* OpenRouterClient.swift */,
 				092D1442E4C7DC5B62F91FCA /* Suggestions.swift */,
 			);
 			path = Core;
@@ -107,6 +129,7 @@
 				7D163F2B73E9D097297F3623 /* HarmonyTests.xctest */,
 				74FDA6D80994611A340464DF /* Jazz Harmony Coach.app */,
 				2A1BE9EB088486E5A2D2A219 /* libHarmonyCore.a */,
+				B5E8688C92477D841FCE30EB /* openrouter-check */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -115,6 +138,7 @@
 			isa = PBXGroup;
 			children = (
 				3E889C73C9A89D643D1A1481 /* App */,
+				F353CDA8CAAC32C3DE860DA8 /* CLI */,
 				45702CE5E562675DDC498228 /* Core */,
 				A026F961E4DC232D032DF936 /* Resources */,
 				91A39C9EB64ED97DE49AB035 /* Tests */,
@@ -138,6 +162,14 @@
 				CBD93A7D478A0349E64F6BF4 /* Tunes.json */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		F353CDA8CAAC32C3DE860DA8 /* CLI */ = {
+			isa = PBXGroup;
+			children = (
+				C4A7A55D0C47A5402E3270FD /* main.swift */,
+			);
+			path = CLI;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -181,6 +213,25 @@
 			productReference = 7D163F2B73E9D097297F3623 /* HarmonyTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		AF72DC8A384870FC18C314D6 /* openrouter-check */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DF845D9CAE420C1E5CE1359E /* Build configuration list for PBXNativeTarget "openrouter-check" */;
+			buildPhases = (
+				3C0A13D36D89AE20B29527E2 /* Sources */,
+				C9A4FFD3702EE606EE0C8D6C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				44FE900761F6861E90F030DB /* PBXTargetDependency */,
+			);
+			name = "openrouter-check";
+			packageProductDependencies = (
+			);
+			productName = "openrouter-check";
+			productReference = B5E8688C92477D841FCE30EB /* openrouter-check */;
+			productType = "com.apple.product-type.tool";
+		};
 		CD8266DBA0EAB4D078E0A8BD /* Jazz Harmony Coach */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EDE7C62E7CF4DAAFE56C3D6D /* Build configuration list for PBXNativeTarget "Jazz Harmony Coach" */;
@@ -216,6 +267,9 @@
 					5BC34E4AFB23FED0A3B8C80D = {
 						ProvisioningStyle = Manual;
 					};
+					AF72DC8A384870FC18C314D6 = {
+						ProvisioningStyle = Manual;
+					};
 					CD8266DBA0EAB4D078E0A8BD = {
 						ProvisioningStyle = Manual;
 					};
@@ -237,6 +291,7 @@
 			targets = (
 				21B8F5E1C2EBF28924617B17 /* HarmonyCore */,
 				CD8266DBA0EAB4D078E0A8BD /* Jazz Harmony Coach */,
+				AF72DC8A384870FC18C314D6 /* openrouter-check */,
 				5BC34E4AFB23FED0A3B8C80D /* HarmonyTests */,
 			);
 		};
@@ -284,11 +339,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3C0A13D36D89AE20B29527E2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5B634113B741541366A7CC6B /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		49B5718D03A1EEDDDF85C076 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				548DE3360CD9830A91791488 /* Harmony.swift in Sources */,
+				5E65F7EE1C1D1B6A36D5655C /* OpenRouterClient.swift in Sources */,
 				FE751CB08D0E1AF561701AD3 /* Suggestions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -315,6 +379,11 @@
 			isa = PBXTargetDependency;
 			target = 21B8F5E1C2EBF28924617B17 /* HarmonyCore */;
 			targetProxy = BD4196CE078555FC6C909E1B /* PBXContainerItemProxy */;
+		};
+		44FE900761F6861E90F030DB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 21B8F5E1C2EBF28924617B17 /* HarmonyCore */;
+			targetProxy = EEEE7A6E1B3E5FA3F277C698 /* PBXContainerItemProxy */;
 		};
 		EAF8C8831F1A58B6C84F7F04 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -499,6 +568,22 @@
 			};
 			name = Debug;
 		};
+		CD169CB782140B51C372FBF2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
 		E5B1A09F2308FC427E76E6C6 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -565,6 +650,22 @@
 			};
 			name = Debug;
 		};
+		FCD23ED05B2D1B04E5C7B759 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+				);
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -591,6 +692,15 @@
 			buildConfigurations = (
 				E5B1A09F2308FC427E76E6C6 /* Debug */,
 				87D21ABF4E8E3C7368A61C5A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DF845D9CAE420C1E5CE1359E /* Build configuration list for PBXNativeTarget "openrouter-check" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CD169CB782140B51C372FBF2 /* Debug */,
+				FCD23ED05B2D1B04E5C7B759 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
