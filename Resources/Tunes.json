@@ -1,0 +1,39 @@
+[
+  {
+    "id": "ii-v-i",
+    "title": "ii–V–I",
+    "tonic": 0,
+    "bars": [["Dm7"], ["G7"], ["Cmaj7"], ["Cmaj7"]]
+  },
+  {
+    "id": "autumn-leaves",
+    "title": "Autumn Leaves",
+    "tonic": 7,
+    "bars": [
+      ["Cm7"], ["F7"], ["Bbmaj7"], ["Ebmaj7"],
+      ["Am7b5"], ["D7b9"], ["Gm7"], ["Gm7"],
+      ["Cm7"], ["F7"], ["Bbmaj7"], ["Ebmaj7"],
+      ["Am7b5"], ["D7b9"], ["Gm7"], ["Gm7"],
+      ["Am7b5"], ["D7b9"], ["Gm7"], ["Gm7"],
+      ["Cm7"], ["F7"], ["Bbmaj7"], ["Ebmaj7"],
+      ["Am7b5"], ["D7b9"], ["Gm7", "Gb7"], ["Fm7", "E7"],
+      ["Ebmaj7"], ["D7b9"], ["Gm7"], ["Gm7"]
+    ]
+  },
+  {
+    "id": "all-the-things",
+    "title": "All the Things You Are",
+    "tonic": 8,
+    "bars": [
+      ["Fm7"], ["Bbm7"], ["Eb7"], ["Abmaj7"],
+      ["Dbmaj7"], ["Dm7", "G7"], ["Cmaj7"], ["Cmaj7"],
+      ["Cm7"], ["Fm7"], ["Bb7"], ["Ebmaj7"],
+      ["Abmaj7"], ["Am7", "D7"], ["Gmaj7"], ["Gmaj7"],
+      ["Am7"], ["D7"], ["Gmaj7"], ["Gmaj7"],
+      ["Gbm7"], ["B7"], ["Emaj7"], ["C7#5"],
+      ["Fm7"], ["Bbm7"], ["Eb7"], ["Abmaj7"],
+      ["Dbmaj7"], ["Dbm6"], ["Cm7"], ["Bdim7"],
+      ["Bbm7"], ["Eb7"], ["Abmaj7"], ["Gm7b5", "C7b9"]
+    ]
+  }
+]
