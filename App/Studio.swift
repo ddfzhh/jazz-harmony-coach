@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import HarmonyCore
 
 private let mint = Color(red: 0.59, green: 0.90, blue: 0.72)
@@ -20,7 +21,7 @@ struct JazzHarmonyCoachApp: App {
             Studio(session: session, settings: settings, input: session.input)
                 .frame(minWidth: 920, minHeight: 630)
                 .background(WindowReader { session.input.attachKeyboard(to: $0) })
-                .onAppear { session.input.start() }
+                .onAppear { session.input.start(); WindowSnapshot.scheduleIfRequested(session: session) }
                 .onDisappear { session.input.stop() }
         }
         .defaultSize(width: 1140, height: 740)
@@ -200,5 +201,22 @@ private struct Piano: View {
                 }
             }
         }.accessibilityElement(children: .ignore).accessibilityLabel("Held notes").accessibilityValue(held.sorted().map(noteLabel).joined(separator: ", "))
+    }
+}
+
+/// Development aid: `JHC_SNAPSHOT=/path/out.png` renders the main window to a PNG after a few seconds
+/// (`JHC_SNAPSHOT_DEMO=1` plays the demo first). The app draws its own window, so no screen-recording access is needed.
+@MainActor
+private enum WindowSnapshot {
+    static func scheduleIfRequested(session: Session) {
+        let env = ProcessInfo.processInfo.environment
+        guard let path = env["JHC_SNAPSHOT"], !path.isEmpty else { return }
+        if env["JHC_SNAPSHOT_DEMO"] == "1" { session.toggleDemo() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+            guard let view = NSApp.windows.first(where: { $0.isVisible && $0.title == "Jazz Harmony Coach" })?.contentView?.superview,
+                  let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+        }
     }
 }

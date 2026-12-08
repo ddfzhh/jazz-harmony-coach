@@ -32,3 +32,7 @@ xcodebuild -scheme 'Jazz Harmony Coach' -destination 'platform=macOS' test
 ```
 
 The generated project is included. If you change the target layout in `project.yml`, regenerate the project with XcodeGen.
+
+## If Xcode asks to install components
+
+The first time you open Xcode on a Mac, it may ask to install extra components. Click **Install** and enter your Mac password. If building from Terminal says "xcodebuild failed to load a required plug-in", run `sudo xcodebuild -runFirstLaunch` once, then try again.
