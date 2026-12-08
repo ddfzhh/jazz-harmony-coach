@@ -234,7 +234,17 @@ public struct KeychainFailure: LocalizedError {
 }
 
 /// The OpenRouter key saved from the app's Settings, in the macOS Keychain.
+/// Debug builds are ad-hoc signed, so every rebuild looks like a new app to the Keychain and macOS
+/// asks for the login password on each run. Debug builds therefore keep the key in a file readable
+/// only by the current user instead: ~/Library/Application Support/Jazz Harmony Coach/openrouter-key.
 public enum OpenRouterKeychain {
+    #if DEBUG
+    static var debugFile: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/Jazz Harmony Coach/openrouter-key")
+    }
+    #endif
+
     static let item: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: "JazzHarmonyCoach.OpenRouter",
@@ -249,6 +259,11 @@ public enum OpenRouterKeychain {
     }
 
     public static func read() throws -> String? {
+        #if DEBUG
+        guard let text = try? String(contentsOf: debugFile, encoding: .utf8) else { return nil }
+        let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return key.isEmpty ? nil : key
+        #else
         var query = item
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -258,9 +273,17 @@ public enum OpenRouterKeychain {
         try check(status)
         guard let data = result as? Data, let key = String(data: data, encoding: .utf8), !key.isEmpty else { return nil }
         return key
+        #endif
     }
 
     public static func write(_ key: String) throws {
+        #if DEBUG
+        let folder = debugFile.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        try Data(key.utf8).write(to: debugFile, options: .atomic)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: debugFile.path)
+        #else
         let value = [kSecValueData as String: Data(key.utf8)]
         let status = SecItemUpdate(item as CFDictionary, value as CFDictionary)
         if status == errSecItemNotFound {
@@ -268,10 +291,17 @@ public enum OpenRouterKeychain {
         } else {
             try check(status)
         }
+        #endif
     }
 
     public static func remove() throws {
+        #if DEBUG
+        if FileManager.default.fileExists(atPath: debugFile.path) {
+            try FileManager.default.removeItem(at: debugFile)
+        }
+        #else
         let status = SecItemDelete(item as CFDictionary)
         if status != errSecItemNotFound { try check(status) }
+        #endif
     }
 }
