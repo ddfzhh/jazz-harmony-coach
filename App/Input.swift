@@ -47,6 +47,8 @@ final class InputController: ObservableObject {
     private var notes: [NoteOwner: Set<Int>] = [:]
     private var monitor: Any?
     private var focusObserver: NSObjectProtocol?
+    private var retry: DispatchWorkItem?
+    private var attempts = 0
     private static let keyboardOwner = NoteOwner(source: 0, group: 0, channel: 0)
     private static let keyPitches: [UInt16: Int] = [
         0: 60, 13: 61, 1: 62, 14: 63, 2: 64, 3: 65, 17: 66,
@@ -80,7 +82,8 @@ final class InputController: ObservableObject {
             DispatchQueue.main.async { self?.refreshSources() }
         }
         guard creation == noErr else {
-            status = "MIDI unavailable (\(creation))"
+            client = 0
+            scheduleRetry("MIDI unavailable (\(creation))")
             return
         }
         let result = MIDIInputPortCreateWithProtocol(client, "Notes" as CFString, ._1_0, &port) {
@@ -94,10 +97,23 @@ final class InputController: ObservableObject {
         guard result == noErr else {
             MIDIClientDispose(client)
             client = 0
-            status = "MIDI input unavailable (\(result))"
+            scheduleRetry("MIDI input unavailable (\(result))")
             return
         }
+        attempts = 0
         refreshSources()
+    }
+
+    /// CoreMIDI sometimes refuses the first client right after launch (for example -304 while the
+    /// MIDI server is still starting). Keep trying for a while instead of staying deaf all session.
+    private func scheduleRetry(_ failure: String) {
+        attempts += 1
+        guard attempts <= 30 else { status = failure; return }
+        status = "Connecting to MIDI…"
+        retry?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.start() }
+        retry = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: work)
     }
 
     private func refreshSources() {
@@ -163,6 +179,9 @@ final class InputController: ObservableObject {
     }
 
     func stop() {
+        retry?.cancel()
+        retry = nil
+        attempts = 0
         if let monitor { NSEvent.removeMonitor(monitor) }
         if let focusObserver { NotificationCenter.default.removeObserver(focusObserver) }
         monitor = nil
