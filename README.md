@@ -12,7 +12,7 @@ Play a chord and see its name, bass note and voicing on the piano. Pause for 1.5
 
 ## Practice a tune
 
-Choose **Autumn Leaves**, **All the Things You Are**, or **ii–V–I**, then pick a key. Each recognized attack moves the chart forward one change at your pace. The arrows let you start on a particular change. In **Free play**, choose **Any** for a reading based only on the notes, or select a key to help identify rootless dominant voicings.
+Choose **ii–V–I**, then pick a key. Each recognized attack moves the chart forward one change at your pace. The arrows let you start on a particular change. In **Free play**, choose **Any** for a reading based only on the notes, or select a key to help identify rootless dominant voicings.
 
 For example, B–D–F–A reads as Bm7b5 in free play. On a G7 change the same notes read as G9, with B as the third and A as the ninth.
 

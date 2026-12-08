@@ -5,7 +5,7 @@ final class SessionTests: XCTestCase {
     @MainActor
     func testDemoRecordsOneTimedPhraseAndOffersOfflineCoaching() async throws {
         let session = Session(settings: nil)
-        XCTAssertEqual(session.tunes.count, 3)
+        XCTAssertEqual(session.tunes.map(\.id), ["ii-v-i"])
         session.toggleDemo()
         let deadline = ContinuousClock.now + .seconds(7)
         while session.records.isEmpty && ContinuousClock.now < deadline {
